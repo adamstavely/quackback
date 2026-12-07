@@ -34,7 +34,8 @@ const t = (
 
 const PANEL = 'rounded-panel border border-border bg-card text-card-foreground'
 
-function DocumentAction({ doc }: { doc: TrustPageDocument }): ReactElement {
+/** What this viewer can do with one document; also used by the Compliance card. */
+export function DocumentAction({ doc }: { doc: TrustPageDocument }): ReactElement {
   const intl = useIntl()
   const [asking, setAsking] = useState(false)
   const { action } = doc

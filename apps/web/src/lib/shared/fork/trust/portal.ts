@@ -26,7 +26,14 @@ export interface TrustPageContent {
   policyUrl: string
   policyLabel: string
   controlsReviewedAt: string | null
-  complianceItems: { id: string; name: string; label: string; detail: string | null }[]
+  complianceItems: {
+    id: string
+    name: string
+    label: string
+    detail: string | null
+    /** The linked document, as this viewer sees it; null when none or not published. */
+    document: TrustPageDocument | null
+  }[]
   controlGroups: TrustPageControlGroup[]
   subprocessors: {
     id: string
