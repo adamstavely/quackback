@@ -4,7 +4,7 @@ import {
   getWorkspaceSettings,
 } from '@/lib/server/domains/settings/settings.service'
 import { readForkFeatures } from '@/lib/server/fork/settings/features'
-import { generateWorkspaceThemeCSS } from '@/lib/shared/theme'
+import { generateWorkspaceThemeCSS } from '@/lib/shared/theme/generator'
 import type { BannerFeed, BannerItem } from '@/lib/shared/fork/announcements/types'
 import { buildBannerFeed } from './feed'
 import { announcementsConfig } from './settings'

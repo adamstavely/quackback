@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import type { McpAuthContext } from '@/lib/server/mcp/types'
 import { jsonResult, registerTool, WRITE } from '@/lib/server/mcp/tools/helpers'
 import { CONTROL_STATUSES, controlExternalIdSchema } from '@/lib/shared/fork/trust/schema'
@@ -19,6 +19,7 @@ export function registerTrustTools(server: McpServer, auth: McpAuthContext): voi
     checkedAt?: string
   }>(server, auth, {
     name: 'set_trust_control_status',
+    title: 'Set a Trust & Security control status',
     description: `Set the status of a Trust & Security control that a monitoring tool owns.
 
 The control is found by its integration ID (set by an admin on the control). Controls managed by hand cannot be changed this way. Every call records when the control was last checked; a change of status is also audited.

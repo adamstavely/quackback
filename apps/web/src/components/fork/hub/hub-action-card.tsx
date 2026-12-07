@@ -37,7 +37,7 @@ export function HubActionCard({
     <Card className={className}>
       <CardContent className="flex flex-1 flex-wrap items-center gap-4 p-6">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius)] bg-primary/10">
-          <Icon aria-hidden className="size-6 text-primary" />
+          <Icon aria-hidden className="size-6 text-primary-ink" />
         </span>
         <span className="flex min-w-0 basis-32 flex-1 flex-col gap-0.5">
           <span className="text-base font-semibold text-foreground">{title}</span>

@@ -7,6 +7,7 @@ import { KIND_PRESETS } from '@/lib/shared/fork/announcements/presets'
 import type { BannerItem } from '@/lib/shared/fork/announcements/types'
 import { cn } from '@/lib/shared/utils'
 import { KIND_STYLES } from './kind-styles'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 interface BannerBarProps {
   item: Pick<BannerItem, 'kind' | 'title' | 'body' | 'link' | 'window'>
@@ -72,10 +73,9 @@ export function BannerBar({
           variant="ghost"
           size="icon-sm"
           className="-my-1 -mr-2 shrink-0 text-foreground hover:bg-foreground/10"
-          aria-label={intl.formatMessage(
-            { id: 'portal.forkBanner.dismiss', defaultMessage: 'Dismiss: {title}' },
-            { title: item.title }
-          )}
+          aria-label={forkMessage(intl, 'portal.forkBanner.dismiss', 'Dismiss: {title}', {
+            title: item.title,
+          })}
           onClick={onDismiss}
         >
           <XMarkIcon aria-hidden className="size-4" />

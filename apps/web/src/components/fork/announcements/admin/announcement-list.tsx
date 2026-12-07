@@ -23,6 +23,7 @@ import { PERMISSIONS } from '@/lib/shared/permissions'
 import { cn } from '@/lib/shared/utils'
 import { Route } from '@/routes/admin/announcements'
 import { KIND_STYLES } from '../kind-styles'
+import { toastError } from '@/lib/client/error-notice'
 
 const DATE_TIME: Intl.DateTimeFormatOptions = {
   month: 'short',
@@ -73,8 +74,7 @@ export function AnnouncementList({
         toast.success(confirm.kind === 'archive' ? 'Announcement archived' : 'Draft deleted')
         setConfirm(null)
       },
-      onError: (error) =>
-        toast.error(error instanceof Error ? error.message : 'Something went wrong'),
+      onError: (error) => toastError(error, 'Something went wrong'),
     })
   }
 

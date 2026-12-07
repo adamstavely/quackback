@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react'
 import { ExclamationTriangleIcon, CheckCircleIcon, WrenchIcon } from '@heroicons/react/24/solid'
-import { FormattedMessage, useIntl } from 'react-intl'
+import { useIntl } from 'react-intl'
 
 import { Card, CardContent } from '@/components/ui/card'
 import { LocalDate } from '@/components/ui/local-date'
 import { cn } from '@/lib/shared/utils'
 import { HubCardHeader } from './hub-card'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 const MAINTENANCE_FORMAT: Intl.DateTimeFormatOptions = {
   month: 'short',
@@ -75,23 +76,18 @@ export function HubStatusCard({
         <HubCardHeader
           plain={compact}
           headingId="hub-status-heading"
-          title={intl.formatMessage({
-            id: 'portal.forkHub.status.title',
-            defaultMessage: 'System status',
-          })}
+          title={forkMessage(intl, 'portal.forkHub.status.title', 'System status')}
           description={
             compact
               ? undefined
-              : intl.formatMessage({
-                  id: 'portal.forkHub.status.description',
-                  defaultMessage: 'Live status of our services',
-                })
+              : forkMessage(
+                  intl,
+                  'portal.forkHub.status.description',
+                  'Live status of our services'
+                )
           }
           viewAll={{
-            label: intl.formatMessage({
-              id: 'portal.forkHub.status.viewPage',
-              defaultMessage: 'Status page',
-            }),
+            label: forkMessage(intl, 'portal.forkHub.status.viewPage', 'Status page'),
             to: '/status',
           }}
         />
@@ -147,10 +143,7 @@ export function HubStatusCard({
           <p className="mt-auto flex gap-2.5 border-t border-border/50 pt-4 text-xs text-muted-foreground">
             <WrenchIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
             <span>
-              <FormattedMessage
-                id="portal.forkHub.status.maintenance"
-                defaultMessage="Maintenance scheduled"
-              />{' '}
+              {forkMessage(intl, 'portal.forkHub.status.maintenance', 'Maintenance scheduled')}{' '}
               <LocalDate date={maintenanceStartsAt} options={MAINTENANCE_FORMAT} />
               {maintenanceEndsAt ? (
                 <>
@@ -162,10 +155,7 @@ export function HubStatusCard({
           </p>
         ) : compact ? null : (
           <p className="mt-auto border-t border-border/50 pt-4 text-xs text-muted-foreground">
-            {intl.formatMessage({
-              id: 'portal.forkHub.status.noMaintenance',
-              defaultMessage: 'No maintenance scheduled.',
-            })}
+            {forkMessage(intl, 'portal.forkHub.status.noMaintenance', 'No maintenance scheduled.')}
           </p>
         )}
       </CardContent>

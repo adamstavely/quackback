@@ -18,6 +18,8 @@ import { useSetTrustEnabled, useUpdateTrustConfig } from '@/lib/client/fork/trus
 import type { TrustConfig } from '@/lib/shared/fork/trust/schema'
 import { PERMISSIONS } from '@/lib/shared/permissions'
 import { TrustSection } from './trust-list'
+import { toastError } from '@/lib/client/error-notice'
+import { errorText } from '@/lib/client/error-text'
 
 /** The page's own settings: whether it is on, its intro, contacts and access length. */
 export function TrustSettingsView({
@@ -54,7 +56,7 @@ export function TrustSettingsView({
       { ...draft, grantDays: days },
       {
         onSuccess: () => toast.success('Settings saved'),
-        onError: (err) => setError(err instanceof Error ? err.message : 'Could not save'),
+        onError: (err) => setError(errorText(err, 'Could not save')),
       }
     )
   }
@@ -79,8 +81,7 @@ export function TrustSettingsView({
             onCheckedChange={(checked) =>
               setEnabled.mutate(checked, {
                 onSuccess: () => toast.success(checked ? 'Page turned on' : 'Page turned off'),
-                onError: (err) =>
-                  toast.error(err instanceof Error ? err.message : 'Could not change it'),
+                onError: (err) => toastError(err, 'Could not change it'),
               })
             }
           />

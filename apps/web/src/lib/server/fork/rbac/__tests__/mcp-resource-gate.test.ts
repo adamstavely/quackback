@@ -21,14 +21,15 @@ function caller(keys: PermissionKey[], over: Partial<McpAuthContext> = {}): McpA
 }
 
 describe('forkMcpResourceGate', () => {
-  it('needs member.view for members, and keeps portal users out of it', async () => {
+  it('needs member.view for members, and leaves portal users to upstream', async () => {
     expect(await forkMcpResourceGate(caller([P.STATUS_VIEW]), 'quackback://members')).toMatch(
       'member.view'
     )
     expect(await forkMcpResourceGate(caller([P.MEMBER_VIEW]), 'quackback://members')).toBeNull()
-    expect(await forkMcpResourceGate(caller([], { role: 'user' }), 'quackback://members')).toMatch(
-      'team member'
-    )
+    // Upstream (0.16) refuses portal users the roster itself; the gate defers.
+    expect(
+      await forkMcpResourceGate(caller([], { role: 'user' }), 'quackback://members')
+    ).toBeNull()
   })
 
   it('opens boards and roadmaps to every teammate (D-R5)', async () => {
@@ -40,7 +41,7 @@ describe('forkMcpResourceGate', () => {
   it('maps every resource upstream registers, so a new one is a decision at merge', () => {
     const uris: string[] = []
     registerResources(
-      { resource: (_name: string, uri: string) => void uris.push(uri) } as never,
+      { registerResource: (_name: string, uri: string) => void uris.push(uri) } as never,
       caller([])
     )
     expect(uris.sort()).toEqual(Object.keys(FORK_MCP_RESOURCE_PERMISSIONS).sort())

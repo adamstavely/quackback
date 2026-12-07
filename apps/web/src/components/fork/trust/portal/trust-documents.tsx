@@ -18,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { trustDocumentHref, useRequestTrustAccess } from '@/lib/client/fork/trust'
 import type { TrustPageDocument, TrustPageDocumentGroup } from '@/lib/shared/fork/trust/portal'
 import { cn } from '@/lib/shared/utils'
+import { errorText } from '@/lib/client/error-text'
 
 /**
  * Documents on the portal's Trust & Security page (phase 3, D-TS3). Open
@@ -130,11 +131,7 @@ function RequestDialog({
       )
       onClose()
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t(intl, 'documents.failed', 'Could not send the request.')
-      )
+      setError(errorText(err, t(intl, 'documents.failed', 'Could not send the request.')))
     }
   }
 

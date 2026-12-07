@@ -7,6 +7,7 @@ import { LocalDate } from '@/components/ui/local-date'
 import { useSetTrustSubscription } from '@/lib/client/fork/trust'
 import type { TrustPageUpdate } from '@/lib/shared/fork/trust/portal'
 import { cn } from '@/lib/shared/utils'
+import { toastError } from '@/lib/client/error-notice'
 
 /**
  * Updates on the portal's Trust & Security page (phase 4, D-TS8): the list,
@@ -34,11 +35,7 @@ export function TrustSubscribeButton({ subscribed }: { subscribed: boolean }): R
             )
       )
     } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : t(intl, 'updates.failed', 'That did not work. Try again.')
-      )
+      toastError(err, t(intl, 'updates.failed', 'That did not work. Try again.'))
     }
   }
   const Icon = subscribed ? BellSlashIcon : BellIcon

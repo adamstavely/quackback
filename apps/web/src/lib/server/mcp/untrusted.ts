@@ -37,8 +37,9 @@
  * activity's actor is on the team today) attaches it with withItemFacts.
  */
 
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import type { CallToolResult } from '@modelcontextprotocol/server'
 import type { ActivityType } from '@/lib/shared/types/activity'
+import type { McpToolName } from '@/lib/shared/mcp-tools'
 // FORK-SEAM(T-21)
 import { FORK_MCP_UNTRUSTED_TOOL_FIELDS } from '@/lib/server/fork/mcp/tool-scopes'
 
@@ -313,9 +314,9 @@ export const UNTRUSTED_TOOL_FIELDS = {
   navigate_workspace: NONE,
   // FORK-SEAM(T-21): the fork's MCP tools.
   ...FORK_MCP_UNTRUSTED_TOOL_FIELDS,
-} satisfies Record<string, UntrustedSpec>
+} satisfies Record<McpToolName, UntrustedSpec>
 
-export type McpToolName = keyof typeof UNTRUSTED_TOOL_FIELDS
+export type { McpToolName }
 
 // ============================================================================
 // Matching

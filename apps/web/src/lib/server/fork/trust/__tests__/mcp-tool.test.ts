@@ -24,8 +24,7 @@ type Callback = (args: Record<string, unknown>) => Promise<{ isError?: boolean }
 function tool(keys: PermissionKey[]): Callback {
   let callback: Callback | null = null
   const server = {
-    tool: (_name: string, _d: string, _s: unknown, _a: unknown, cb: Callback) =>
-      void (callback = cb),
+    registerTool: (_name: string, _config: unknown, cb: Callback) => void (callback = cb),
   }
   const auth = {
     principalId: 'principal_k',

@@ -33,6 +33,7 @@ import { ANNOUNCEMENT_KINDS, type AnnouncementKind } from '@/lib/shared/fork/ann
 import { PERMISSIONS } from '@/lib/shared/permissions'
 import { cn } from '@/lib/shared/utils'
 import { KIND_STYLES } from '../kind-styles'
+import { toastError } from '@/lib/client/error-notice'
 
 /**
  * Saved starting points for common notices. Placeholders such as `{date}` or
@@ -56,7 +57,7 @@ export function AnnouncementTemplatesView({
           toast.success(message)
           after?.()
         },
-        onError: (error) => toast.error(error instanceof Error ? error.message : 'Could not save'),
+        onError: (error) => toastError(error, 'Could not save'),
       }
     )
 

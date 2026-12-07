@@ -36,9 +36,7 @@ describe.skipIf(!dsn)('fork release readiness on a real database', () => {
     expect(forkTables.map((t) => t.tablename)).toEqual(
       expect.arrayContaining(['fork_settings', 'fork_announcements', 'fork_trust_documents'])
     )
-    await sql!.unsafe(
-      `DROP TABLE ${forkTables.map((t) => `"${t.tablename}"`).join(', ')} CASCADE`
-    )
+    await sql!.unsafe(`DROP TABLE ${forkTables.map((t) => `"${t.tablename}"`).join(', ')} CASCADE`)
     await sql!.unsafe('DROP TABLE drizzle.__fork_migrations')
     expect(
       await sql!`SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE 'fork\\_%'`

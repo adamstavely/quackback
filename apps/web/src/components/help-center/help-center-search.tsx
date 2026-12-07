@@ -14,6 +14,8 @@ import {
 import { useKbSearch, type KbSearchArticle } from '@/components/help-center/use-kb-search'
 import { DEFAULT_LOCALE } from '@/lib/shared/i18n'
 import { hcArticlePath } from '@/lib/shared/help-center-url'
+// FORK-SEAM(T-4): fork copy is English-only, outside the catalogs.
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 // ============================================================================
 // Hero Search (landing page)
@@ -173,14 +175,12 @@ export function HelpCenterHeroSearch({ askAiEnabled = false, locale }: HelpCente
 
       <span role="status" className="sr-only">
         {isSearching
-          ? intl.formatMessage({ id: 'portal.forkSearch.searching', defaultMessage: 'Searching' })
+          ? forkMessage(intl, 'portal.forkSearch.searching', 'Searching')
           : resultsOpen
-            ? intl.formatMessage(
-                {
-                  id: 'portal.forkSearch.results',
-                  defaultMessage:
-                    '{count, plural, one {# article found} other {# articles found}}{askAi, select, yes {, or ask AI} other {}}',
-                },
+            ? forkMessage(
+                intl,
+                'portal.forkSearch.results',
+                '{count, plural, one {# article found} other {# articles found}}{askAi, select, yes {, or ask AI} other {}}',
                 { count: results.length, askAi: hasAskRow ? 'yes' : 'no' }
               )
             : ''}

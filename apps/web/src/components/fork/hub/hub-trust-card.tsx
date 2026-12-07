@@ -30,7 +30,7 @@ export function HubTrustCard({
       <CardContent className="flex flex-1 flex-col gap-4 p-6 sm:p-7">
         <div className="flex items-center gap-3">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-[var(--radius)] bg-primary/10">
-            <ShieldCheckIcon aria-hidden className="size-6 text-primary" />
+            <ShieldCheckIcon aria-hidden className="size-6 text-primary-ink" />
           </span>
           <span className="flex min-w-0 flex-col gap-0.5">
             <h2

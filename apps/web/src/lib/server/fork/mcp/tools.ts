@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import type { McpAuthContext } from '@/lib/server/mcp/types'
 import { registerTrustTools } from '@/lib/server/fork/trust/mcp-tools'
 

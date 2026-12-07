@@ -46,6 +46,7 @@ import { cn } from '@/lib/shared/utils'
 import { Route } from '@/routes/admin/announcements'
 import { BannerBar } from '../banner-bar'
 import { KIND_STYLES } from '../kind-styles'
+import { toastError } from '@/lib/client/error-notice'
 
 const DEFAULT_LINK_LABEL = 'View details'
 
@@ -241,7 +242,7 @@ export function AnnouncementEditor({
         )
         close()
       },
-      onError: (error) => toast.error(error instanceof Error ? error.message : 'Could not save'),
+      onError: (error) => toastError(error, 'Could not save'),
     })
   }
 
