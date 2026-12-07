@@ -36,6 +36,13 @@ export async function buildTrustPageContent(viewer: Actor): Promise<TrustPageCon
     db.select().from(forkTrustSubprocessors).orderBy(asc(forkTrustSubprocessors.position)),
   ])
 
+  const docGroups = await documentGroups(
+    viewer.principalId ?? null,
+    viewer.permissions?.has(PERMISSIONS.TRUST_MANAGE) ?? false,
+    config.contactEmail || null
+  )
+  const visibleDocs = new Map(docGroups.flatMap((g) => g.documents).map((d) => [d.id, d]))
+
   return {
     intro: config.intro,
     contactEmail: config.contactEmail,
@@ -47,6 +54,8 @@ export async function buildTrustPageContent(viewer: Actor): Promise<TrustPageCon
       name: c.name,
       label: c.label,
       detail: c.detail,
+      // Only a document the page lists (published, with a file) is linked.
+      document: c.documentId ? (visibleDocs.get(c.documentId) ?? null) : null,
     })),
     controlGroups: groups.map((g) => ({
       id: g.id,
@@ -71,11 +80,7 @@ export async function buildTrustPageContent(viewer: Actor): Promise<TrustPageCon
       website: s.website,
     })),
     faq: config.faqCategoryId ? await faqArticles(config.faqCategoryId, viewer) : [],
-    documentGroups: await documentGroups(
-      viewer.principalId ?? null,
-      viewer.permissions?.has(PERMISSIONS.TRUST_MANAGE) ?? false,
-      config.contactEmail || null
-    ),
+    documentGroups: docGroups,
     updates: await listPublishedUpdates(),
     subscribed: viewer.principalId ? await isSubscribed(viewer.principalId) : false,
   }

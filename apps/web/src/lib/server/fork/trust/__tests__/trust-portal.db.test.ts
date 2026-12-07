@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from 'vitest'
 import { createDbTestFixture, testDb } from '@/lib/server/__tests__/db-test-fixture'
 import {
+  forkTrustComplianceItems,
   forkTrustControlGroups,
   forkTrustControls,
   forkTrustDocumentGroups,
@@ -104,6 +105,34 @@ describe.skipIf(!fixture.available)('trust page documents (real Postgres)', () =
     }
     expect(await actionFor(['trust.view', 'trust.approve'])).toBe('request')
     expect(await actionFor(['trust.manage'])).toBe('download')
+  })
+
+  // Plan 70 §1: a compliance item shows its linked document, as the Documents tab does.
+  it('links a compliance item to its document only when the page lists that document', async () => {
+    const [docs] = await testDb.insert(forkTrustDocumentGroups).values({ name: 'R' }).returning()
+    const [live, draft] = await testDb
+      .insert(forkTrustDocuments)
+      .values([
+        {
+          groupId: docs!.id,
+          title: 'SOC 2 report',
+          access: 'restricted',
+          published: true,
+          storageKey: 'fork-trust/soc2.pdf',
+        },
+        { groupId: docs!.id, title: 'Draft ATO', published: false, storageKey: 'fork-trust/a.pdf' },
+      ])
+      .returning()
+    await testDb.insert(forkTrustComplianceItems).values([
+      { name: 'SOC 2', label: 'SOC', documentId: live!.id },
+      { name: 'ATO', label: 'ATO', documentId: draft!.id, position: 1 },
+      { name: 'ISO', label: 'ISO', position: 2 },
+    ])
+    const content = await buildTrustPageContent({ principalId: null } as never)
+    const [soc2, ato, iso] = content.complianceItems
+    expect(soc2!.document).toMatchObject({ id: live!.id, action: { kind: 'request' } })
+    expect(ato!.document).toBeNull()
+    expect(iso!.document).toBeNull()
   })
 
   // Review 2026-11-15, finding 4: requests ride on support tickets.

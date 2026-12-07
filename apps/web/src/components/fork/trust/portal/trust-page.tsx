@@ -16,7 +16,7 @@ import { useAuthPopoverSafe } from '@/components/auth/auth-popover-context'
 import type { ControlStatus } from '@/lib/shared/fork/trust/schema'
 import type { TrustPageContent, TrustPageControlGroup } from '@/lib/shared/fork/trust/portal'
 import { cn } from '@/lib/shared/utils'
-import { TrustDocuments, TrustDocumentsCard } from './trust-documents'
+import { DocumentAction, TrustDocuments, TrustDocumentsCard } from './trust-documents'
 import { TrustSubscribeButton, TrustUpdates } from './trust-updates'
 
 /**
@@ -63,6 +63,12 @@ const TABS = [
 
 const PANEL = 'rounded-panel border border-border bg-card text-card-foreground'
 
+/** Whether some restricted document is still one this viewer can ask for (plan 70 §1 header). */
+const canAskForDocuments = (content: TrustPageContent) =>
+  content.documentGroups.some((g) =>
+    g.documents.some((d) => ['request', 'declined', 'contact'].includes(d.action.kind))
+  )
+
 export function TrustPageShell({
   content,
   children,
@@ -79,7 +85,19 @@ export function TrustPageShell({
           <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-[44px] sm:leading-[1.1]">
             {t(intl, 'title', 'Trust & Security')}
           </h1>
-          {content ? <TrustSubscribeButton subscribed={content.subscribed} /> : null}
+          {content ? (
+            <div className="flex flex-wrap gap-2">
+              {canAskForDocuments(content) && pathname !== '/trust/documents' ? (
+                <Button asChild variant="outline">
+                  <Link to="/trust/documents">
+                    <LockClosedIcon aria-hidden className="size-4" />
+                    {t(intl, 'requestAccess', 'Request access')}
+                  </Link>
+                </Button>
+              ) : null}
+              <TrustSubscribeButton subscribed={content.subscribed} />
+            </div>
+          ) : null}
         </div>
         {content?.intro ? (
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
@@ -313,12 +331,14 @@ function ComplianceCard({ items }: { items: TrustPageContent['complianceItems'] 
             >
               {item.label}
             </span>
-            <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-medium text-foreground">{item.name}</span>
               {item.detail ? (
                 <span className="text-xs text-muted-foreground">{item.detail}</span>
               ) : null}
             </span>
+            {/* The linked report or certificate, with the same rules as the Documents tab. */}
+            {item.document ? <DocumentAction doc={item.document} /> : null}
           </li>
         ))}
       </ul>
