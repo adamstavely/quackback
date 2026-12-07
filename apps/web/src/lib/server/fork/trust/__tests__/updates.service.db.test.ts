@@ -31,6 +31,17 @@ vi.mock('@/lib/server/domains/settings/settings.service', async (importOriginal)
   ...(await importOriginal<typeof import('@/lib/server/domains/settings/settings.service')>()),
   getPortalConfig: async () => ({ access: { ...gate.portal } }),
 }))
+const trustHost = vi.hoisted(() => ({ origin: null as string | null }))
+vi.mock('@/lib/server/domains/settings/section-links', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/server/domains/settings/section-links')>()
+  return {
+    ...real,
+    getSectionOrigins: async () => {
+      const origins = await real.getSectionOrigins()
+      return trustHost.origin ? { ...origins, trust: trustHost.origin } : origins
+    },
+  }
+})
 vi.mock('@/lib/server/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/server/db')>()),
   db: (await import('@/lib/server/__tests__/db-test-fixture')).testDb,
@@ -74,6 +85,7 @@ if (fixture.available) {
     mail.down = false
     gate.trust = true
     gate.portal = { visibility: 'public', allowedDomains: [] }
+    trustHost.origin = null
     await fixture.begin()
     await testDb.delete(forkTrustSubscriptions)
     await testDb.delete(forkTrustUpdates)
@@ -300,5 +312,23 @@ describe.skipIf(!fixture.available)('trust updates (real Postgres)', () => {
     })
     const paused = await updates.publishTrustUpdate(admin, second.id)
     expect(await paused.notified).toMatchObject({ sent: 0, skipped: 6 })
+  })
+
+  // Seam T-22: with Trust on its own domain, the email links there.
+  it('links the email to the Trust domain when Trust has one', async () => {
+    trustHost.origin = 'https://trust.acme.test'
+    const admin = await person('admin')
+    const alice = await person()
+    await updates.setSubscribed(alice.principalId, true)
+    const draft = await updates.saveTrustUpdate(admin, {
+      title: 'New policy',
+      body: 'Read it on the page.',
+      linkUrl: null,
+      linkLabel: null,
+    })
+    await (
+      await updates.publishTrustUpdate(admin, draft.id)
+    ).notified
+    expect(mail.sent[0]!.html).toContain('https://trust.acme.test/trust/updates')
   })
 })

@@ -5,9 +5,12 @@
  * the portal nav's own, so a custom domain can later serve one section.
  */
 import type { PortalNavItemType } from './types/settings'
+// FORK-SEAM(T-22): the fork's portal sections (Trust & Security) can have a domain too.
+import { FORK_SECTION_LABELS, type ForkPortalSection } from '@/lib/shared/fork/portal-sections'
 
 /** A section of the portal: one of the nav's built-in tabs. */
-export type PortalSection = Exclude<PortalNavItemType, 'link'>
+// FORK-SEAM(T-22): plus the fork's sections, which are not nav tab types.
+export type PortalSection = Exclude<PortalNavItemType, 'link'> | ForkPortalSection
 
 /** What a custom domain is used for: one section, or the whole portal. */
 export type CustomDomainUsedFor = PortalSection | 'portal'
@@ -20,6 +23,8 @@ const USED_FOR_LABEL: Record<CustomDomainUsedFor, string> = {
   help: 'Help center',
   support: 'Support',
   status: 'Status',
+  // FORK-SEAM(T-22)
+  ...FORK_SECTION_LABELS,
 }
 
 /** What the admin pages say when the Cloud custom domains could not be read. */

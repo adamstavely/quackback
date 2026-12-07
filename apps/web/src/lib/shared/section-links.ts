@@ -18,6 +18,8 @@ import {
   sectionForPath,
   type SectionDomainMap,
 } from './section-domains'
+// FORK-SEAM(T-22): the fork's portal sections (Trust & Security) can have a domain too.
+import { FORK_SECTIONS_OFF } from '@/lib/shared/fork/portal-sections'
 
 /** The origin each section is linked at, and the primary origin for everything else. */
 export type SectionOrigins = Record<PortalSection | 'primary', string>
@@ -59,6 +61,8 @@ export function allOnPrimary(primaryOrigin: string): SectionOrigins {
       help: false,
       support: false,
       status: false,
+      // FORK-SEAM(T-22)
+      ...FORK_SECTIONS_OFF,
     },
     primaryOrigin,
   })

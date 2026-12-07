@@ -297,3 +297,9 @@ Verification tasks recorded in the plans (not decisions): RDS Proxy pinning (20 
 | ---- | -------- |
 | D-U3 | The fork is English-only (owner, 2026-12-06). Fork copy is rendered through `forkMessage` (`lib/shared/fork/copy.ts`) with its English default and kept out of `apps/web/src/locales/*.json`, so upstream's locale guards do not apply to it and the locale files never conflict on an upgrade. The 43 `portal.fork*` keys added for 0.15 (D-U2) are removed. |
 | D-U4 | Retired with v0.16: R-12 (upstream's `getTicketForActor` checks visibility) and the last of R-16. R-11 now judges only teammates' custom roles; portal users are upstream's. |
+
+## Decided 2026-12-07 (Trust & Security custom domain)
+
+| ID     | Decision |
+| ------ | -------- |
+| D-TS14 | Trust & Security can have its own custom domain (trust.acme.com) through upstream's per-section domains, as a fork portal section (seam T-22) rather than a new nav tab type. It is set up where every other section is: Settings › Portal › Custom domains, from a Verified domain. Routing, sign-in across hosts, links, canonical URLs and the daily domain checks are upstream's. Trust counts as on whenever it has a verified domain; while the page is off, `/trust` is not found on every host. Fork links to Trust (nav tab, hub card, update emails) point at its domain. |

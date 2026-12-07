@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/shared/utils'
+import { SectionLink } from '@/components/fork/portal/section-link'
 
 /** A link in a card header. `search` rides along, e.g. the board's default sort. */
 export interface HubCardLink {
@@ -52,9 +52,9 @@ export function HubCardHeader({
       <div className="ml-auto flex shrink-0 items-center gap-3.5">
         {viewAll ? (
           <Button asChild variant="link" size="sm" className="px-0 text-foreground underline">
-            <Link to={viewAll.to} search={viewAll.search}>
+            <SectionLink to={viewAll.to} search={viewAll.search}>
               {viewAll.label}
-            </Link>
+            </SectionLink>
           </Button>
         ) : null}
       </div>
@@ -124,12 +124,12 @@ export function HubRow({
     <li className="grid grid-cols-[2rem_minmax(0,1fr)] sm:grid-cols-[2rem_minmax(0,1fr)_auto] xl:grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-3.5 border-b border-border/40 py-3 last:border-b-0">
       <span className="flex items-center justify-center">{lead}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <Link
+        <SectionLink
           to={titleTo}
           className="truncate rounded-[var(--radius)] text-[15px] font-medium text-foreground outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
         >
           {title}
-        </Link>
+        </SectionLink>
         <span className="truncate text-xs text-muted-foreground">{meta}</span>
       </span>
       <span className="col-span-2 sm:col-span-1">{status}</span>

@@ -446,11 +446,25 @@ async function loadMailer(update: Row): Promise<Mailer | null> {
   const from = await assertSendingIdentityPermitted(mail.getEmailFrom())
   const { subject, html, text } = renderUpdateEmail(update, {
     workspaceName: context?.workspaceName ?? 'Quackback',
-    pageUrl: `${context?.portalBaseUrl ?? ''}/trust/updates`,
+    // On Trust's own domain when it has one (trust.acme.com/trust/updates).
+    pageUrl: await trustUpdatesUrl(context?.portalBaseUrl ?? ''),
   })
   return {
     send: (key, to) =>
       mail.withEmailIdempotencyKey(key, () => mail.sendRawEmail({ from, to, subject, html, text })),
+  }
+}
+
+/** The Updates tab's address, on the host the Trust section is linked at. */
+async function trustUpdatesUrl(fallbackOrigin: string): Promise<string> {
+  try {
+    const { getSectionOrigins } = await import('@/lib/server/domains/settings/section-links')
+    const { sectionUrl } = await import('@/lib/shared/section-links')
+    const url = sectionUrl('trust', '/trust/updates', await getSectionOrigins())
+    // Without a configured base URL the table has no origins to give.
+    return /^https?:\/\//.test(url) ? url : `${fallbackOrigin}/trust/updates`
+  } catch {
+    return `${fallbackOrigin}/trust/updates`
   }
 }
 

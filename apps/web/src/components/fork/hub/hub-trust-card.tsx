@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react'
-import { Link } from '@tanstack/react-router'
 import { CheckCircleIcon, DocumentTextIcon, ShieldCheckIcon } from '@heroicons/react/24/solid'
 import { useIntl } from 'react-intl'
 
@@ -8,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { LocalDate } from '@/components/ui/local-date'
 import { cn } from '@/lib/shared/utils'
 import type { TrustHubSummary } from '@/lib/server/functions/fork/trust-portal'
+import { SectionLink } from '@/components/fork/portal/section-link'
 
 /**
  * The hub's pointer to the Trust & Security page (plan 70; hub option B):
@@ -77,7 +77,7 @@ export function HubTrustCard({
         ) : null}
 
         <Button asChild variant="outline" className="mt-auto self-start">
-          <Link to="/trust">{m('cta', 'View Trust & Security')}</Link>
+          <SectionLink to="/trust">{m('cta', 'View Trust & Security')}</SectionLink>
         </Button>
       </CardContent>
     </Card>

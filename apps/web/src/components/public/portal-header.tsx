@@ -54,7 +54,7 @@ import {
 import { isSafeCallbackUrl } from '@/lib/shared/routing'
 import { usePreviewHelpCenter, usePreviewLogo, usePreviewName } from './preview-draft-context'
 // FORK-SEAM(T-17): the logo links home, and home is the help hub.
-import { PORTAL_HOME_PATH } from '@/lib/shared/fork/portal-home'
+import { PortalHomeLink } from '@/components/fork/portal/portal-home-link'
 // FORK-SEAM(T-19): nav links to this portal render as in-app tabs.
 import { PortalLinkTab } from '@/components/fork/portal/portal-link-tab'
 
@@ -349,8 +349,7 @@ export function PortalHeader({
       <div className="max-w-6xl mx-auto w-full px-4 sm:px-6">
         <div data-header-row="" className="flex flex-wrap items-center gap-x-4 md:flex-nowrap">
           {/* FORK-SEAM(T-17): the logo links home, and home is the help hub. */}
-          <Link
-            to={PORTAL_HOME_PATH}
+          <PortalHomeLink
             data-qb-edit="logo"
             className="portal-header__logo flex h-12 shrink-0 items-center gap-2"
           >
@@ -381,7 +380,7 @@ export function PortalHeader({
                 {orgName}
               </span>
             )}
-          </Link>
+          </PortalHomeLink>
           <div className="order-last -mx-1 mt-1 basis-full overflow-x-auto px-1 scrollbar-none md:order-none md:mt-0 md:min-w-0 md:flex-1 md:basis-auto">
             <Navigation
               navItems={navItems}
