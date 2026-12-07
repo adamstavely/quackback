@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { useDeleteTrustItem, useReorderTrustItems } from '@/lib/client/fork/trust'
 import type { TrustEntity } from '@/lib/shared/fork/trust/schema'
+import { errorText as safeErrorText } from '@/lib/client/error-text'
 
 export interface TrustListRow {
   id: string
@@ -16,8 +17,7 @@ export interface TrustListRow {
   actions?: ReactNode
 }
 
-const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : 'Something went wrong. Try again.'
+const errorText = (error: unknown) => safeErrorText(error, 'Something went wrong. Try again.')
 
 /**
  * One ordered list (or one group's list) on the trust admin page. The order

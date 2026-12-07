@@ -11,6 +11,7 @@ import {
 } from '@/lib/client/fork/announcements'
 import type { AnnouncementsConfig } from '@/lib/shared/fork/announcements/schema'
 import { PERMISSIONS } from '@/lib/shared/permissions'
+import { toastError } from '@/lib/client/error-notice'
 
 /** Workspace settings for announcements. */
 export function AnnouncementSettingsView({
@@ -40,7 +41,7 @@ export function AnnouncementSettingsView({
       { ...draft, statusLeadHours: hours },
       {
         onSuccess: () => toast.success('Settings saved'),
-        onError: (error) => toast.error(error instanceof Error ? error.message : 'Could not save'),
+        onError: (error) => toastError(error, 'Could not save'),
       }
     )
   }
@@ -72,8 +73,7 @@ export function AnnouncementSettingsView({
               setEnabled.mutate(next, {
                 onSuccess: () =>
                   toast.success(next ? 'Announcements are on' : 'Announcements are off'),
-                onError: (error) =>
-                  toast.error(error instanceof Error ? error.message : 'Could not change it'),
+                onError: (error) => toastError(error, 'Could not change it'),
               })
             }
           />

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { ChatBubbleLeftRightIcon, MapIcon, MegaphoneIcon } from '@heroicons/react/24/solid'
-import { FormattedMessage, useIntl } from 'react-intl'
+import { useIntl } from 'react-intl'
 
 import { HelpCenterHero } from '@/components/help-center/help-center-hero'
 import { HelpCenterHeroSearch } from '@/components/help-center/help-center-search'
@@ -10,6 +10,7 @@ import { HubRequestsCard, type HubRequest } from './hub-requests-card'
 import { HubStatusCard, type HubStatusComponent } from './hub-status-card'
 import { HubTrustCard } from './hub-trust-card'
 import type { TrustHubSummary } from '@/lib/server/functions/fork/trust-portal'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 interface HubPageProps {
   workspaceName: string
@@ -54,14 +55,14 @@ export function HubPage({
     <div className="flex flex-col">
       <HelpCenterHero
         variant="home"
-        title={intl.formatMessage(
-          { id: 'portal.forkHub.hero.title', defaultMessage: 'How can we help?' },
-          { workspaceName }
-        )}
-        description={intl.formatMessage({
-          id: 'portal.forkHub.hero.description',
-          defaultMessage: 'Search the guides, ask a question, or pick up where you left off.',
+        title={forkMessage(intl, 'portal.forkHub.hero.title', 'How can we help?', {
+          workspaceName,
         })}
+        description={forkMessage(
+          intl,
+          'portal.forkHub.hero.description',
+          'Search the guides, ask a question, or pick up where you left off.'
+        )}
       >
         <HelpCenterHeroSearch askAiEnabled={askAiEnabled} />
       </HelpCenterHero>
@@ -76,10 +77,11 @@ export function HubPage({
           className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3"
         >
           <h2 id="hub-actions-heading" className="sr-only">
-            <FormattedMessage
-              id="portal.forkHub.actions.heading"
-              defaultMessage="Get help and keep up with changes"
-            />
+            {forkMessage(
+              intl,
+              'portal.forkHub.actions.heading',
+              'Get help and keep up with changes'
+            )}
           </h2>
           {/* One grid for both columns, so card edges line up across them: the
               status card sits beside the first action card and the Trust card
@@ -89,52 +91,37 @@ export function HubPage({
             className="lg:col-span-2 lg:col-start-1 lg:row-start-1"
             icon={ChatBubbleLeftRightIcon}
             to="/support"
-            title={intl.formatMessage({
-              id: 'portal.forkHub.chat.title',
-              defaultMessage: 'Start a chat',
-            })}
-            description={intl.formatMessage({
-              id: 'portal.forkHub.chat.description',
-              defaultMessage: 'Quick questions, answered by the support team.',
-            })}
-            cta={intl.formatMessage({
-              id: 'portal.forkHub.chat.cta',
-              defaultMessage: 'Chat now',
-            })}
+            title={forkMessage(intl, 'portal.forkHub.chat.title', 'Start a chat')}
+            description={forkMessage(
+              intl,
+              'portal.forkHub.chat.description',
+              'Quick questions, answered by the support team.'
+            )}
+            cta={forkMessage(intl, 'portal.forkHub.chat.cta', 'Chat now')}
           />
           <HubActionCard
             icon={MegaphoneIcon}
             to="/changelog"
             className="lg:col-span-2 lg:col-start-1 lg:row-start-2"
-            title={intl.formatMessage({
-              id: 'portal.forkHub.changelog.title',
-              defaultMessage: 'Release notes',
-            })}
-            description={intl.formatMessage({
-              id: 'portal.forkHub.changelog.description',
-              defaultMessage: 'What shipped recently, and what changed.',
-            })}
-            cta={intl.formatMessage({
-              id: 'portal.forkHub.changelog.cta',
-              defaultMessage: 'View changelog',
-            })}
+            title={forkMessage(intl, 'portal.forkHub.changelog.title', 'Release notes')}
+            description={forkMessage(
+              intl,
+              'portal.forkHub.changelog.description',
+              'What shipped recently, and what changed.'
+            )}
+            cta={forkMessage(intl, 'portal.forkHub.changelog.cta', 'View changelog')}
           />
           <HubActionCard
             icon={MapIcon}
             to="/roadmap"
             className="lg:col-span-2 lg:col-start-1 lg:row-start-3"
-            title={intl.formatMessage({
-              id: 'portal.forkHub.roadmap.title',
-              defaultMessage: 'Roadmap',
-            })}
-            description={intl.formatMessage({
-              id: 'portal.forkHub.roadmap.description',
-              defaultMessage: 'What the team is working on next.',
-            })}
-            cta={intl.formatMessage({
-              id: 'portal.forkHub.roadmap.cta',
-              defaultMessage: 'View roadmap',
-            })}
+            title={forkMessage(intl, 'portal.forkHub.roadmap.title', 'Roadmap')}
+            description={forkMessage(
+              intl,
+              'portal.forkHub.roadmap.description',
+              'What the team is working on next.'
+            )}
+            cta={forkMessage(intl, 'portal.forkHub.roadmap.cta', 'View roadmap')}
           />
           {trust && status.enabled ? (
             <HubStatusCard
@@ -175,10 +162,7 @@ export function HubPage({
             id="hub-track-heading"
             className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
           >
-            <FormattedMessage
-              id="portal.forkHub.track.heading"
-              defaultMessage="Track your requests and feedback"
-            />
+            {forkMessage(intl, 'portal.forkHub.track.heading', 'Track your requests and feedback')}
           </h2>
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <HubRequestsCard requests={requests} onRate={onRate} />

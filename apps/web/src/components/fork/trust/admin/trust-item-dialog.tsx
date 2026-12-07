@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { errorText } from '@/lib/client/error-text'
 
 /** One form field. Every list on the trust admin page is edited through these. */
 export type TrustField =
@@ -81,7 +82,7 @@ export function TrustItemDialog({
       await onSubmit(values)
       onOpenChange(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save. Try again.')
+      setError(errorText(err, 'Could not save. Try again.'))
     } finally {
       setPending(false)
     }

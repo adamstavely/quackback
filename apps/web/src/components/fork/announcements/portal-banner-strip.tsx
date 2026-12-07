@@ -3,6 +3,7 @@ import { useRouterState } from '@tanstack/react-router'
 import { useIntl } from 'react-intl'
 import type { BannerItem } from '@/lib/shared/fork/announcements/types'
 import { BannerBar } from './banner-bar'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 /** Dismissals live in this browser only (D-N2): banner id → the `updatedAt` dismissed. */
 const DISMISSED_KEY = 'qb.banner.dismissed'
@@ -30,10 +31,7 @@ function writeDismissed(next: Record<string, string>): void {
  */
 export function PortalBannerStrip({ items }: { items: BannerItem[] }): ReactElement | null {
   const intl = useIntl()
-  const regionLabel = intl.formatMessage({
-    id: 'portal.forkBanner.region',
-    defaultMessage: 'Announcements',
-  })
+  const regionLabel = forkMessage(intl, 'portal.forkBanner.region', 'Announcements')
   const [dismissed, setDismissed] = useState<Record<string, string>>(readDismissed)
   const [expanded, setExpanded] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
@@ -81,10 +79,7 @@ export function PortalBannerStrip({ items }: { items: BannerItem[] }): ReactElem
         className="sr-only focus:not-sr-only focus:p-4"
       >
         <span role="status">
-          {intl.formatMessage({
-            id: 'portal.forkBanner.none',
-            defaultMessage: 'No more announcements.',
-          })}
+          {forkMessage(intl, 'portal.forkBanner.none', 'No more announcements.')}
         </span>
       </section>
     )
@@ -125,16 +120,11 @@ export function PortalBannerStrip({ items }: { items: BannerItem[] }): ReactElem
             className="min-h-6 self-start rounded-sm text-xs font-medium text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-current"
           >
             {expanded
-              ? intl.formatMessage({
-                  id: 'portal.forkBanner.showFewer',
-                  defaultMessage: 'Show fewer',
-                })
-              : intl.formatMessage(
-                  {
-                    id: 'portal.forkBanner.more',
-                    defaultMessage:
-                      '{count, plural, one {# more announcement} other {# more announcements}}',
-                  },
+              ? forkMessage(intl, 'portal.forkBanner.showFewer', 'Show fewer')
+              : forkMessage(
+                  intl,
+                  'portal.forkBanner.more',
+                  '{count, plural, one {# more announcement} other {# more announcements}}',
                   { count: rest.length }
                 )}
           </button>

@@ -21,6 +21,7 @@ import type { ControlStatus, TrustEntity, TrustItemInput } from '@/lib/shared/fo
 import type { TrustAdminData } from '@/lib/shared/fork/trust/types'
 import { TrustItemDialog, type TrustField, type TrustFormValues } from './trust-item-dialog'
 import { TrustList, TrustSection } from './trust-list'
+import { toastError } from '@/lib/client/error-notice'
 
 /** The dialog that is open, if any: which list, which item (null = new), its start values. */
 interface Editing {
@@ -311,7 +312,7 @@ function useGroupDelete(entity: 'controlGroup' | 'documentGroup') {
           toast.success('Group deleted')
           setTarget(null)
         } catch (error) {
-          toast.error(error instanceof Error ? error.message : 'Could not delete the group')
+          toastError(error, 'Could not delete the group')
         }
       }}
     />
@@ -645,8 +646,7 @@ function UploadFileButton({
             { documentId, file },
             {
               onSuccess: () => toast.success(replace ? 'File replaced' : 'File uploaded'),
-              onError: (error) =>
-                toast.error(error instanceof Error ? error.message : 'Upload failed'),
+              onError: (error) => toastError(error, 'Upload failed'),
             }
           )
         }}

@@ -8,17 +8,18 @@ import { PERMISSIONS, type PermissionKey } from '@/lib/shared/permissions'
  * (D-R5); help-center categories keep upstream's team check. An unmapped
  * resource is denied; the coverage test fails when upstream adds one.
  *
- * `teamOnly` also closes `quackback://members` to portal users, who upstream
- * could list teammates' names and roles with only `read:feedback`.
+ * Portal users are left to upstream: since 0.16 it shows them only what the
+ * portal shows and refuses them the team roster (`quackback://members`), which
+ * this gate used to do itself.
  */
 export const FORK_MCP_RESOURCE_PERMISSIONS: Readonly<
-  Record<string, { key: PermissionKey | 'none'; teamOnly?: boolean }>
+  Record<string, { key: PermissionKey | 'none' }>
 > = {
   'quackback://boards': { key: 'none' },
   'quackback://statuses': { key: PERMISSIONS.STATUS_VIEW },
   'quackback://tags': { key: PERMISSIONS.TAG_VIEW },
   'quackback://roadmaps': { key: 'none' },
-  'quackback://members': { key: PERMISSIONS.MEMBER_VIEW, teamOnly: true },
+  'quackback://members': { key: PERMISSIONS.MEMBER_VIEW },
   'quackback://help-center/categories': { key: 'none' },
 }
 
@@ -30,7 +31,9 @@ export async function forkMcpResourceGate(
   const rule = FORK_MCP_RESOURCE_PERMISSIONS[uri]
   const isTeam = auth.role === 'admin' || auth.role === 'member'
   if (!rule) return isTeam ? `The ${uri} resource is not available to custom roles` : null
-  if (!isTeam) return rule.teamOnly ? 'This resource requires a team member' : null
+  // Portal users are upstream's to judge: since 0.16 it keeps them to what
+  // the portal shows and refuses them the team roster itself.
+  if (!isTeam) return null
   if (rule.key === 'none') return null
   // A context built without a set (a test fixture) keeps upstream's preset.
   const held = auth.permissions ?? permissionsForLegacyRole(auth.role)

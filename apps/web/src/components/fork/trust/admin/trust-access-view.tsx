@@ -12,6 +12,7 @@ import type { TrustAccessRequest } from '@/lib/shared/fork/trust/types'
 import { PERMISSIONS } from '@/lib/shared/permissions'
 import { TrustItemDialog } from './trust-item-dialog'
 import { TrustSection } from './trust-list'
+import { errorText as safeErrorText } from '@/lib/client/error-text'
 
 const STATE_LABEL: Record<TrustAccessRequest['state'], string> = {
   pending: 'Waiting',
@@ -21,8 +22,7 @@ const STATE_LABEL: Record<TrustAccessRequest['state'], string> = {
   expired: 'Expired',
 }
 
-const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : 'Something went wrong. Try again.'
+const errorText = (error: unknown) => safeErrorText(error, 'Something went wrong. Try again.')
 
 type Deciding = { request: TrustAccessRequest; decision: 'approve' | 'decline' }
 

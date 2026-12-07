@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react'
 import { ChatBubbleLeftRightIcon, TicketIcon } from '@heroicons/react/24/solid'
-import { FormattedMessage, useIntl } from 'react-intl'
+import { useIntl } from 'react-intl'
 
 import { StageChip } from '@/components/shared/ticket-stage'
 import { TimeAgo } from '@/components/ui/time-ago'
 import { HubCard, HubRow } from './hub-card'
 import { HubRating } from './hub-rating'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 export interface HubRequest {
   conversationId: string
@@ -34,35 +35,28 @@ interface HubRequestsCardProps {
  */
 export function HubRequestsCard({ requests, onRate }: HubRequestsCardProps): ReactElement {
   const intl = useIntl()
-  const chatLabel = intl.formatMessage({
-    id: 'portal.forkHub.requests.chat',
-    defaultMessage: 'Chat',
-  })
+  const chatLabel = forkMessage(intl, 'portal.forkHub.requests.chat', 'Chat')
 
   return (
     <HubCard
-      title={intl.formatMessage({
-        id: 'portal.forkHub.requests.title',
-        defaultMessage: 'Support requests',
-      })}
-      description={intl.formatMessage({
-        id: 'portal.forkHub.requests.description',
-        defaultMessage: 'Tickets and chats with the support team',
-      })}
+      title={forkMessage(intl, 'portal.forkHub.requests.title', 'Support requests')}
+      description={forkMessage(
+        intl,
+        'portal.forkHub.requests.description',
+        'Tickets and chats with the support team'
+      )}
       viewAll={{
-        label: intl.formatMessage({
-          id: 'portal.forkHub.viewAll',
-          defaultMessage: 'View all',
-        }),
+        label: forkMessage(intl, 'portal.forkHub.viewAll', 'View all'),
         to: '/support',
       }}
     >
       {requests.length === 0 ? (
         <li className="py-6 text-sm text-muted-foreground">
-          <FormattedMessage
-            id="portal.forkHub.requests.empty"
-            defaultMessage="You have not asked us anything yet. Start a chat and it will appear here."
-          />
+          {forkMessage(
+            intl,
+            'portal.forkHub.requests.empty',
+            'You have not asked us anything yet. Start a chat and it will appear here.'
+          )}
         </li>
       ) : (
         requests.map((request) => {

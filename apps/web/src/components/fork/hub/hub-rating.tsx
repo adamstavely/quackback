@@ -3,10 +3,11 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { StarIcon, CheckIcon } from '@heroicons/react/24/solid'
 import { StarIcon as OutlineStarIcon } from '@heroicons/react/24/outline'
-import { FormattedMessage, useIntl } from 'react-intl'
+import { useIntl } from 'react-intl'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/shared/utils'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 const SCORES = [1, 2, 3, 4, 5] as const
 
@@ -60,10 +61,11 @@ export function HubRating({ conversationId, value, onRate }: HubRatingProps): Re
     }
   }
 
-  const groupLabel = intl.formatMessage({
-    id: 'portal.forkHub.rating.label',
-    defaultMessage: 'How did we do, from 1 (not great) to 5 (excellent)?',
-  })
+  const groupLabel = forkMessage(
+    intl,
+    'portal.forkHub.rating.label',
+    'How did we do, from 1 (not great) to 5 (excellent)?'
+  )
 
   const content =
     score !== null ? (
@@ -74,11 +76,7 @@ export function HubRating({ conversationId, value, onRate }: HubRatingProps): Re
       >
         <span className="flex items-center gap-1.5 text-xs font-medium text-success">
           <CheckIcon aria-hidden className="size-3.5" />
-          <FormattedMessage
-            id="portal.forkHub.rating.recorded"
-            defaultMessage="Rated {score} of 5"
-            values={{ score }}
-          />
+          {forkMessage(intl, 'portal.forkHub.rating.recorded', 'Rated {score} of 5', { score })}
         </span>
         <Button
           variant="link"
@@ -91,7 +89,7 @@ export function HubRating({ conversationId, value, onRate }: HubRatingProps): Re
             )
           }}
         >
-          <FormattedMessage id="portal.forkHub.rating.change" defaultMessage="Change" />
+          {forkMessage(intl, 'portal.forkHub.rating.change', 'Change')}
         </Button>
       </div>
     ) : (
@@ -112,10 +110,9 @@ export function HubRating({ conversationId, value, onRate }: HubRatingProps): Re
               <Radio.Root
                 key={`${conversationId}-${item}`}
                 value={String(item)}
-                aria-label={intl.formatMessage(
-                  { id: 'portal.forkHub.rating.score', defaultMessage: '{score} of 5' },
-                  { score: item }
-                )}
+                aria-label={forkMessage(intl, 'portal.forkHub.rating.score', '{score} of 5', {
+                  score: item,
+                })}
                 onMouseEnter={() => setHovered(item)}
                 onFocus={() => setHovered(item)}
                 className={cn(
@@ -143,14 +140,15 @@ export function HubRating({ conversationId, value, onRate }: HubRatingProps): Re
           disabled={pending || selected === null}
           onClick={() => void submit()}
         >
-          <FormattedMessage id="portal.forkHub.rating.submit" defaultMessage="Submit rating" />
+          {forkMessage(intl, 'portal.forkHub.rating.submit', 'Submit rating')}
         </Button>
         {error ? (
           <p role="alert" className="text-sm text-destructive">
-            <FormattedMessage
-              id="portal.forkHub.rating.saveFailed"
-              defaultMessage="Could not save your rating. Please try again."
-            />
+            {forkMessage(
+              intl,
+              'portal.forkHub.rating.saveFailed',
+              'Could not save your rating. Please try again.'
+            )}
           </p>
         ) : null}
       </div>
@@ -159,15 +157,9 @@ export function HubRating({ conversationId, value, onRate }: HubRatingProps): Re
     <div ref={rootRef}>
       <span role="status" className="sr-only">
         {score !== null
-          ? intl.formatMessage(
-              { id: 'portal.forkHub.rating.recorded', defaultMessage: 'Rated {score} of 5' },
-              { score }
-            )
+          ? forkMessage(intl, 'portal.forkHub.rating.recorded', 'Rated {score} of 5', { score })
           : pending
-            ? intl.formatMessage({
-                id: 'portal.forkHub.rating.saving',
-                defaultMessage: 'Saving rating',
-              })
+            ? forkMessage(intl, 'portal.forkHub.rating.saving', 'Saving rating')
             : ''}
       </span>
       {content}

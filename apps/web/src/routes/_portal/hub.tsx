@@ -14,6 +14,7 @@ import { getMyConversationsFn, submitCsatFn } from '@/lib/server/functions/conve
 import { getMyHubFeedbackFn } from '@/lib/server/functions/fork/hub'
 import { getTrustHubSummaryFn } from '@/lib/server/functions/fork/trust-portal'
 import { DEFAULT_LOCALE, loadAreaMessages } from '@/lib/shared/i18n'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 /** Rows shown before "View all" takes over; the full lists live on their own pages. */
 const ROW_LIMIT = 5
@@ -72,10 +73,7 @@ function HubRoute() {
         title:
           conversation.subject ??
           conversation.lastMessagePreview ??
-          intl.formatMessage({
-            id: 'portal.forkHub.requests.untitled',
-            defaultMessage: 'Conversation',
-          }),
+          forkMessage(intl, 'portal.forkHub.requests.untitled', 'Conversation'),
         reference: ticket?.reference ?? null,
         isChat: !ticket,
         stageSlot: ticket?.stage.slot ?? conversation.status,
@@ -104,10 +102,11 @@ function HubRoute() {
     id: component.id,
     name: component.name,
     degraded: component.status !== 'operational',
-    statusLabel: intl.formatMessage({
-      id: `portal.forkHub.componentStatus.${component.status}`,
-      defaultMessage: component.status.replace(/_/g, ' '),
-    }),
+    statusLabel: forkMessage(
+      intl,
+      `portal.forkHub.componentStatus.${component.status}`,
+      component.status.replace(/_/g, ' ')
+    ),
   }))
 
   const activeIncident = snapshot?.activeIncidents?.[0] ?? null
@@ -126,10 +125,7 @@ function HubRoute() {
           hasIssue: !!activeIncident || components.some((component) => component.degraded),
           headline:
             activeIncident?.title ??
-            intl.formatMessage({
-              id: 'portal.forkHub.status.allOperational',
-              defaultMessage: 'All systems operational',
-            }),
+            forkMessage(intl, 'portal.forkHub.status.allOperational', 'All systems operational'),
           detail: null,
           components,
           maintenanceStartsAt: maintenance?.scheduledStartAt ?? null,

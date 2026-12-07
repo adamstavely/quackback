@@ -290,3 +290,10 @@ Verification tasks recorded in the plans (not decisions): RDS Proxy pinning (20 
 | D-TS12 | Control reports apply in observation order: older than the stored check is ignored, same time applies, more than 5 minutes ahead is refused. |
 | D-TS13 | Trust files are removed through a queue (`fork_trust_storage_cleanup`) written in the transaction that stops using them; a key a document still uses is never removed. |
 | D-F1  | Fork feature flags change one key at a time (`setForkFeature`, an atomic JSON merge), never by rewriting the whole `features` value. |
+
+## Decided 2026-12-07 (upstream v0.16.1 merge)
+
+| ID   | Decision |
+| ---- | -------- |
+| D-U3 | The fork is English-only (owner, 2026-12-06). Fork copy is rendered through `forkMessage` (`lib/shared/fork/copy.ts`) with its English default and kept out of `apps/web/src/locales/*.json`, so upstream's locale guards do not apply to it and the locale files never conflict on an upgrade. The 43 `portal.fork*` keys added for 0.15 (D-U2) are removed. |
+| D-U4 | Retired with v0.16: R-12 (upstream's `getTicketForActor` checks visibility) and the last of R-16. R-11 now judges only teammates' custom roles; portal users are upstream's. |

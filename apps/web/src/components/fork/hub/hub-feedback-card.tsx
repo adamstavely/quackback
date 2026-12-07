@@ -1,11 +1,12 @@
 import type { ReactElement } from 'react'
 import { LightBulbIcon } from '@heroicons/react/24/solid'
-import { FormattedMessage, useIntl } from 'react-intl'
+import { useIntl } from 'react-intl'
 
 import { Badge } from '@/components/ui/badge'
 import { TimeAgo } from '@/components/ui/time-ago'
 import { FEEDBACK_BOARD_SEARCH } from '@/lib/shared/fork/portal-home'
 import { HubCard, HubRow } from './hub-card'
+import { forkMessage } from '@/lib/shared/fork/copy'
 
 export interface HubFeedbackItem {
   postId: string
@@ -30,26 +31,25 @@ export function HubFeedbackCard({ items }: HubFeedbackCardProps): ReactElement {
 
   return (
     <HubCard
-      title={intl.formatMessage({
-        id: 'portal.forkHub.feedback.title',
-        defaultMessage: 'Feedback',
-      })}
-      description={intl.formatMessage({
-        id: 'portal.forkHub.feedback.description',
-        defaultMessage: 'Ideas and reports you posted on the boards',
-      })}
+      title={forkMessage(intl, 'portal.forkHub.feedback.title', 'Feedback')}
+      description={forkMessage(
+        intl,
+        'portal.forkHub.feedback.description',
+        'Ideas and reports you posted on the boards'
+      )}
       viewAll={{
-        label: intl.formatMessage({ id: 'portal.forkHub.viewAll', defaultMessage: 'View all' }),
+        label: forkMessage(intl, 'portal.forkHub.viewAll', 'View all'),
         to: '/',
         search: FEEDBACK_BOARD_SEARCH,
       }}
     >
       {items.length === 0 ? (
         <li className="py-6 text-sm text-muted-foreground">
-          <FormattedMessage
-            id="portal.forkHub.feedback.empty"
-            defaultMessage="You have not posted feedback yet. Share an idea and you can follow it here."
-          />
+          {forkMessage(
+            intl,
+            'portal.forkHub.feedback.empty',
+            'You have not posted feedback yet. Share an idea and you can follow it here.'
+          )}
         </li>
       ) : (
         items.map((item) => (

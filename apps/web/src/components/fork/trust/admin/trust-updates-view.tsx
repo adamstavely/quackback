@@ -10,6 +10,7 @@ import { trustQueries, useChangeTrustUpdate, useSaveTrustUpdate } from '@/lib/cl
 import type { TrustUpdate } from '@/lib/shared/fork/trust/types'
 import { TrustItemDialog, type TrustField } from './trust-item-dialog'
 import { TrustSection } from './trust-list'
+import { errorText as safeErrorText } from '@/lib/client/error-text'
 
 const FIELDS: TrustField[] = [
   { name: 'title', label: 'Title', kind: 'text', max: 160, required: true },
@@ -31,8 +32,7 @@ const FIELDS: TrustField[] = [
   },
 ]
 
-const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : 'Something went wrong. Try again.'
+const errorText = (error: unknown) => safeErrorText(error, 'Something went wrong. Try again.')
 
 type Confirming = { update: TrustUpdate; action: 'publish' | 'delete' }
 

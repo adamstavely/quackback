@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { usePermission } from '@/lib/client/hooks/use-permission'
 import { useSetAnnouncementsEnabled } from '@/lib/client/fork/announcements'
 import { PERMISSIONS } from '@/lib/shared/permissions'
+import { toastError } from '@/lib/client/error-notice'
 
 /** Shown while announcements are off: drafts can still be written, nothing is shown to anyone. */
 export function AnnouncementsOffNotice(): ReactElement {
@@ -29,8 +30,7 @@ export function AnnouncementsOffNotice(): ReactElement {
           onClick={() =>
             setEnabled.mutate(true, {
               onSuccess: () => toast.success('Announcements are on'),
-              onError: (error) =>
-                toast.error(error instanceof Error ? error.message : 'Could not turn them on'),
+              onError: (error) => toastError(error, 'Could not turn them on'),
             })
           }
         >
