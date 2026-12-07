@@ -68,6 +68,8 @@ import {
   type SectionDomainMap,
   type SectionDomainState,
 } from '@/lib/shared/section-domains'
+// FORK-SEAM(T-22): the fork's portal sections (Trust & Security) can have a domain too.
+import { FORK_SECTION_DOMAIN_PREFIX } from '@/lib/shared/fork/portal-sections'
 
 /** The name filled in front of a domain for each section. */
 const DEFAULT_PREFIX: Record<PortalSection, string> = {
@@ -77,6 +79,8 @@ const DEFAULT_PREFIX: Record<PortalSection, string> = {
   help: 'help',
   support: 'support',
   status: 'status',
+  // FORK-SEAM(T-22)
+  ...FORK_SECTION_DOMAIN_PREFIX,
 }
 
 const NOT_A_NAME = 'Use letters, numbers and hyphens, like help or status.'

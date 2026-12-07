@@ -54,7 +54,7 @@ import {
 import { isSafeCallbackUrl } from '@/lib/shared/routing'
 import { usePreviewHelpCenter, usePreviewLogo, usePreviewName } from './preview-draft-context'
 // FORK-SEAM(T-17): the logo links home, and home is the help hub.
-import { PORTAL_HOME_PATH } from '@/lib/shared/fork/portal-home'
+import { usePortalHomePath } from '@/components/fork/portal/section-href'
 // FORK-SEAM(T-19): nav links to this portal render as in-app tabs.
 import { PortalLinkTab } from '@/components/fork/portal/portal-link-tab'
 
@@ -110,6 +110,8 @@ export function PortalHeader({
   // The header's own name when it has one; the workspace's everywhere else
   // (emails, sign-in, page titles). The Customise page's unsaved one wins, in its preview only.
   const orgName = usePreviewName() || headerName?.trim() || workspaceName
+  // FORK-SEAM(T-17): the hub on the primary domain, a section host's own home there.
+  const portalHomePath = usePortalHomePath()
   // The Customise draft decides which logo shows, the wide one ('custom_logo')
   // or the square one, so a draft can turn a live wide logo off as well as on.
   const shownWide = previewLogo
@@ -350,7 +352,7 @@ export function PortalHeader({
         <div data-header-row="" className="flex flex-wrap items-center gap-x-4 md:flex-nowrap">
           {/* FORK-SEAM(T-17): the logo links home, and home is the help hub. */}
           <Link
-            to={PORTAL_HOME_PATH}
+            to={portalHomePath}
             data-qb-edit="logo"
             className="portal-header__logo flex h-12 shrink-0 items-center gap-2"
           >

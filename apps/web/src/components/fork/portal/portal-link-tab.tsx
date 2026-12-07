@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useBaseUrl } from '@/lib/client/hooks/use-root-context'
+import { useCrossSectionHref } from './section-href'
 
 /**
  * The path a nav link item points at, when it points at this portal itself
@@ -29,8 +30,10 @@ export function isUnderPath(pathname: string, path: string): boolean {
  * this portal renders as an in-app tab, with a router link and the active
  * highlight, like the built-in tabs. Upstream's nav editor saves every link
  * as "open in a new tab" with no way to change it, which suits other sites but
- * not the portal's own pages, so `newTab` is ignored here. Anything else
- * renders upstream's own link (`children`) unchanged.
+ * not the portal's own pages, so `newTab` is ignored here. A page whose
+ * section has a custom domain (trust.acme.com) is a plain link to that host,
+ * through the sign-in handoff, as upstream's tabs do. Anything else renders
+ * upstream's own link (`children`) unchanged.
  */
 export function PortalLinkTab({
   href,
@@ -45,10 +48,18 @@ export function PortalLinkTab({
 }): ReactElement {
   const baseUrl = useBaseUrl()
   const path = samePortalPath(href, baseUrl)
+  const crossHost = useCrossSectionHref(path ?? '/')
   const isActive = useRouterState({
-    select: (s) => (path ? isUnderPath(s.location.pathname, path) : false),
+    select: (s) => (path && !crossHost ? isUnderPath(s.location.pathname, path) : false),
   })
   if (!path) return children
+  if (crossHost) {
+    return (
+      <a href={crossHost} className={className(false)}>
+        {label}
+      </a>
+    )
+  }
   return (
     <Link
       to={path as never}

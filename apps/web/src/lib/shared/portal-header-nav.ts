@@ -8,11 +8,14 @@
  */
 import type { PortalNavConfig, PortalNavItemConfig } from '@/lib/shared/types/settings'
 import type { PortalSection } from '@/lib/shared/custom-domains'
+// FORK-SEAM(T-22)
+import type { ForkPortalSection } from '@/lib/shared/fork/portal-sections'
 import { sectionUrl, type SectionOrigins } from '@/lib/shared/section-links'
 import { crossHostHref } from '@/lib/shared/section-handoff'
 
 /** Built-in tab types (everything except admin-defined links): the portal's sections. */
-export type PortalBuiltInNavType = PortalSection
+// FORK-SEAM(T-22): the nav's tabs, not every section (the fork's sections are not tabs).
+export type PortalBuiltInNavType = Exclude<PortalSection, ForkPortalSection>
 
 interface BuiltInNavDefinition {
   to: string

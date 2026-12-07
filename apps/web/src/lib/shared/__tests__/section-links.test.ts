@@ -24,6 +24,8 @@ const ALL_ON: Record<PortalSection, boolean> = {
   help: true,
   support: true,
   status: true,
+  // FORK-SEAM(T-22): the fork's Trust section.
+  trust: true,
 }
 
 const MAP: SectionDomainMap = {
@@ -134,7 +136,14 @@ describe('allOnPrimary', () => {
 
 describe('sectionsOnPrimary', () => {
   it('lists the sections the primary domain serves itself', () => {
-    expect(sectionsOnPrimary(origins())).toEqual(['feedback', 'roadmap', 'changelog', 'support'])
+    // FORK-SEAM(T-22): the fork's Trust section is on the primary domain here too.
+    expect(sectionsOnPrimary(origins())).toEqual([
+      'feedback',
+      'roadmap',
+      'changelog',
+      'support',
+      'trust',
+    ])
   })
 })
 

@@ -15,6 +15,13 @@ import type { FeatureFlags, HelpCenterDomainConfig } from './types/settings'
 import { isProductEnabled } from './types/settings'
 import { isStatusPagePublished } from './status-settings'
 import { isPortalSupportSurfaceEnabled } from './support-surfaces'
+// FORK-SEAM(T-22): the fork's portal sections (Trust & Security) can have a domain too.
+import {
+  FORK_PORTAL_SECTIONS,
+  FORK_SECTION_HOME,
+  FORK_SECTION_PREFIXES,
+  FORK_SECTIONS_ENABLED,
+} from '@/lib/shared/fork/portal-sections'
 
 /** One section's hostname. `verifiedAt` is null until it is known to reach this server. */
 export interface SectionDomain {
@@ -154,6 +161,8 @@ export const PORTAL_SECTIONS: readonly PortalSection[] = [
   'help',
   'support',
   'status',
+  // FORK-SEAM(T-22)
+  ...FORK_PORTAL_SECTIONS,
 ]
 
 /** The page `/` shows on each section's host. */
@@ -164,6 +173,8 @@ export const SECTION_HOME: Record<PortalSection, string> = {
   help: '/hc',
   support: '/support',
   status: '/status',
+  // FORK-SEAM(T-22)
+  ...FORK_SECTION_HOME,
 }
 
 /**
@@ -243,6 +254,8 @@ const SECTION_PREFIXES: ReadonlyArray<[string, PortalSection]> = [
   ['/help', 'help'],
   ['/support', 'support'],
   ['/status', 'status'],
+  // FORK-SEAM(T-22)
+  ...FORK_SECTION_PREFIXES,
 ]
 
 function underPrefix(path: string, prefix: string): boolean {
@@ -381,6 +394,8 @@ export function portalSectionsEnabled({
     help: isProductEnabled(featureFlags, 'helpCenter'),
     support: isPortalSupportSurfaceEnabled(featureFlags, portalConfig),
     status: isStatusPagePublished(featureFlags, statusConfig),
+    // FORK-SEAM(T-22)
+    ...FORK_SECTIONS_ENABLED,
   }
 }
 

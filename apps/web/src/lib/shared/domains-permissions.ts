@@ -2,6 +2,8 @@ import { PERMISSIONS, type PermissionKey } from './permissions'
 import { EMAIL_SENDING_PERMISSION } from './email-sending-permissions'
 import { CUSTOM_DOMAINS_LINK } from './portal-settings-tabs'
 import type { PortalSection } from './custom-domains'
+// FORK-SEAM(T-22): the fork's portal sections (Trust & Security) can have a domain too.
+import { FORK_SECTION_NAMES } from '@/lib/shared/fork/portal-sections'
 
 export type DomainUse = 'email' | 'customDomain' | 'signIn'
 
@@ -32,6 +34,8 @@ const SECTION_NAMES: Record<PortalSection, true> = {
   help: true,
   support: true,
   status: true,
+  // FORK-SEAM(T-22)
+  ...FORK_SECTION_NAMES,
 }
 
 /** What Settings > Domains reads from its URL. */

@@ -25,6 +25,8 @@ const ALL_ON: Record<PortalSection, boolean> = {
   help: true,
   support: true,
   status: true,
+  // FORK-SEAM(T-22): the fork's Trust section.
+  trust: true,
 }
 
 const MAP: SectionDomainMap = {
@@ -624,6 +626,8 @@ describe('portalSectionsEnabled', () => {
       help: true,
       support: false,
       status: false,
+      // FORK-SEAM(T-22): Trust is routed whenever it has a domain.
+      trust: true,
     })
   })
 })

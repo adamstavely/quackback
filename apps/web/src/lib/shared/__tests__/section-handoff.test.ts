@@ -87,6 +87,8 @@ describe('crossHostHref', () => {
       help: 'https://help.acme.com',
       support: 'https://acme.com',
       status: 'https://acme.com',
+      // FORK-SEAM(T-22): the fork's Trust section.
+      trust: 'https://acme.com',
     },
     hostOrigin: 'https://acme.com',
   }

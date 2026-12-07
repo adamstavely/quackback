@@ -12,6 +12,9 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
+// Every section on this host: links stay router links.
+vi.mock('@/components/fork/portal/section-href', () => ({ useCrossSectionHref: () => null }))
+
 const { HubTrustCard } = await import('../hub-trust-card')
 const { HubStatusCard } = await import('../hub-status-card')
 

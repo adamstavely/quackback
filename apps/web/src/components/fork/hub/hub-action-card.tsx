@@ -1,8 +1,8 @@
 import type { ComponentType, ReactElement, SVGProps } from 'react'
-import { Link } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { SectionLink } from '@/components/fork/portal/section-link'
 
 interface HubActionCardProps {
   icon: ComponentType<SVGProps<SVGSVGElement>>
@@ -48,7 +48,7 @@ export function HubActionCard({
           variant={primary ? 'default' : 'outline'}
           className="shrink-0 max-w-full whitespace-normal"
         >
-          <Link to={to}>{cta}</Link>
+          <SectionLink to={to}>{cta}</SectionLink>
         </Button>
       </CardContent>
     </Card>
