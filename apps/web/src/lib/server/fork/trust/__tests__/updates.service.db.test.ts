@@ -19,6 +19,18 @@ const mail = vi.hoisted(() => ({
   down: false,
 }))
 
+const gate = vi.hoisted(() => ({
+  trust: true,
+  portal: { visibility: 'public' as 'public' | 'private', allowedDomains: [] as string[] },
+}))
+vi.mock('@/lib/server/fork/settings/features', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/server/fork/settings/features')>()),
+  isForkFeatureEnabled: async () => gate.trust,
+}))
+vi.mock('@/lib/server/domains/settings/settings.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/server/domains/settings/settings.service')>()),
+  getPortalConfig: async () => ({ access: { ...gate.portal } }),
+}))
 vi.mock('@/lib/server/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/server/db')>()),
   db: (await import('@/lib/server/__tests__/db-test-fixture')).testDb,
@@ -60,6 +72,8 @@ if (fixture.available) {
     mail.sent = []
     mail.keys = []
     mail.down = false
+    gate.trust = true
+    gate.portal = { visibility: 'public', allowedDomains: [] }
     await fixture.begin()
     await testDb.delete(forkTrustSubscriptions)
     await testDb.delete(forkTrustUpdates)
@@ -68,11 +82,11 @@ if (fixture.available) {
   afterAll(() => fixture.close())
 }
 
-async function person(role: 'admin' | 'user' = 'user') {
+async function person(role: 'admin' | 'user' = 'user', domain = 'example.com') {
   const userId = createId('user') as UserId
   const principalId = createId('principal') as PrincipalId
-  const email = `p-${userId}@example.com`
-  await testDb.insert(user).values({ id: userId, name: 'P', email })
+  const email = `p-${userId}@${domain}`
+  await testDb.insert(user).values({ id: userId, name: 'P', email, emailVerified: true })
   await testDb
     .insert(principal)
     .values({ id: principalId, userId, role, type: 'user', createdAt: new Date() })
@@ -245,5 +259,46 @@ describe.skipIf(!fixture.available)('trust updates (real Postgres)', () => {
     const run = await updates.retryTrustUpdateDeliveries(draft.id)
     expect(await run.notified).toEqual({ sent: 0, failed: 0, skipped: 1 })
     expect(mail.sent).toHaveLength(0)
+  })
+
+  // Fork review follow-up, 2026-12-06: only people who may still see the page are told.
+  it('skips blocked people, people a private portal shuts out, and everyone while the page is off', async () => {
+    const admin = await person('admin')
+    const insider = await person('user', 'acme.test')
+    const outsider = await person('user', 'elsewhere.test')
+    const blocked = await person('user', 'acme.test')
+    for (const p of [insider, outsider, blocked]) await updates.setSubscribed(p.principalId, true)
+    await testDb
+      .update(principal)
+      .set({ blockedAt: new Date() })
+      .where(eq(principal.id, blocked.principalId))
+    gate.portal = { visibility: 'private', allowedDomains: ['acme.test'] }
+
+    const first = await updates.saveTrustUpdate(admin, {
+      title: 'Audit complete',
+      body: 'Report in Documents.',
+      linkUrl: null,
+      linkLabel: null,
+    })
+    const run = await updates.publishTrustUpdate(admin, first.id)
+    expect(await run.notified).toEqual({ sent: 2, failed: 0, skipped: 4 })
+    expect(mail.sent.map((m) => m.to)).toEqual([insider.email])
+    expect(await notificationsFor(outsider.principalId)).toHaveLength(0)
+    expect(await notificationsFor(blocked.principalId)).toHaveLength(0)
+    const reasons = await testDb
+      .select({ reason: forkTrustUpdateDeliveries.lastError })
+      .from(forkTrustUpdateDeliveries)
+      .where(eq(forkTrustUpdateDeliveries.state, 'skipped'))
+    expect(new Set(reasons.map((r) => r.reason))).toEqual(new Set(['no portal access', 'blocked']))
+
+    gate.trust = false
+    const second = await updates.saveTrustUpdate(admin, {
+      title: 'Page paused',
+      body: 'Back soon.',
+      linkUrl: null,
+      linkLabel: null,
+    })
+    const paused = await updates.publishTrustUpdate(admin, second.id)
+    expect(await paused.notified).toMatchObject({ sent: 0, skipped: 6 })
   })
 })

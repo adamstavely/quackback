@@ -12,6 +12,7 @@ import { NotFoundError } from '@/lib/shared/errors'
 import type { TrustUpdateValues } from '@/lib/shared/fork/trust/schema'
 import type { TrustUpdate, TrustUpdatesAdmin } from '@/lib/shared/fork/trust/types'
 import type { TrustPageUpdate } from '@/lib/shared/fork/trust/portal'
+import { trustNoticeEligibility } from './notice-eligibility'
 import type { TrustWriter } from './trust.service'
 
 const log = logger.child({ component: 'fork-trust-updates' })
@@ -361,9 +362,16 @@ async function deliver(
       .set({ state, lastError, sentAt: state === 'sent' ? new Date() : null })
       .where(eq(d.id, delivery.id))
   try {
-    // Someone who unsubscribed after the publish is not told.
+    // Someone who unsubscribed after the publish is not told, and nor is
+    // anyone who may no longer see the page (blocked, gone, shut out of a
+    // private portal, or the page turned off).
     if (!(await isSubscribed(delivery.principalId))) {
       await finish('skipped', 'unsubscribed')
+      return 'skipped'
+    }
+    const eligible = await trustNoticeEligibility(delivery.principalId)
+    if (!eligible.ok) {
+      await finish('skipped', eligible.reason)
       return 'skipped'
     }
     if (delivery.channel === 'in_app') {
