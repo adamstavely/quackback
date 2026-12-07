@@ -14,7 +14,7 @@ import {
   type SectionDomainMap,
 } from '@/lib/shared/section-domains'
 import { compactSectionLinks, expandSectionLinks, sectionOrigins } from '@/lib/shared/section-links'
-import { crossSectionHref } from '@/lib/shared/fork/cross-section'
+import { crossSectionHref, portalHomeHref } from '@/lib/shared/fork/cross-section'
 
 const PRIMARY = 'https://portal.acme.test'
 const VERIFIED = '2026-12-01T00:00:00.000Z'
@@ -99,5 +99,21 @@ describe('crossSectionHref (fork links)', () => {
     const links = { origins, hostOrigin: 'https://trust.acme.test' }
     expect(crossSectionHref('/trust/controls', links)).toBeNull()
     expect(crossSectionHref('/changelog', links)).toBe(`${PRIMARY}/changelog`)
+  })
+})
+
+describe('portalHomeHref (the header logo, seam T-17)', () => {
+  const origins = sectionOrigins({ map: MAP, sectionEnabled: ON, primaryOrigin: PRIMARY })
+
+  it('is a router link to the hub on the primary domain', () => {
+    expect(portalHomeHref({ origins, hostOrigin: PRIMARY })).toBeNull()
+  })
+
+  it('goes back to the hub on the primary domain from the Trust host', () => {
+    const links = { origins, hostOrigin: 'https://trust.acme.test' }
+    expect(portalHomeHref(links)).toBe(`${PRIMARY}/hub`)
+    const signedIn = portalHomeHref(links, { signedIn: true })
+    expect(new URL(signedIn!).origin).toBe(PRIMARY)
+    expect(signedIn).not.toBe(`${PRIMARY}/hub`)
   })
 })
