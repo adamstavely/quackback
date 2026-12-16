@@ -72,7 +72,7 @@ export function BannerBar({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="-my-1 -mr-2 shrink-0 text-foreground hover:bg-foreground/10"
+          className="-my-1 -me-2 shrink-0 text-foreground hover:bg-foreground/10"
           aria-label={forkMessage(intl, 'portal.forkBanner.dismiss', 'Dismiss: {title}', {
             title: item.title,
           })}

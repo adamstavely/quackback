@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { gzipSync } from 'node:zlib'
 import { config } from '@/lib/server/config'
-import { publicWorkspaceCacheHeaders } from '@/lib/server/workspaces/http-cache'
+import { privateWorkspaceCacheHeaders } from '@/lib/server/workspaces/http-cache'
 // Built by `bun run --filter @quackback/widget build` before the web app
 // (upstream's Dockerfile does this first); the entry is seam N-3.
 import bannerBundle from '../../../../../../packages/widget/dist/banner.js?raw'
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/api/fork-announcements/banner.js')({
           'Content-Type': 'application/javascript; charset=utf-8',
           'Access-Control-Allow-Origin': '*',
           // The body bakes in this workspace's URL, so it varies by Host (and encoding).
-          ...publicWorkspaceCacheHeaders(available ? 300 : 60, 'Accept-Encoding'),
+          ...privateWorkspaceCacheHeaders(available ? 300 : 60, 'Accept-Encoding'),
         }
         if (/\bgzip\b/.test(request.headers.get('accept-encoding') ?? '')) {
           return new Response(gzipSync(Buffer.from(body, 'utf-8')) as BodyInit, {

@@ -438,7 +438,7 @@ function Navigation({
                 rel="noopener noreferrer"
                 className={navItemClass(false)}
               >
-                {item.label}
+                <span>{item.label}</span>
               </a>
             </PortalLinkTab>
           )
@@ -462,7 +462,7 @@ function Navigation({
             rel={external ? 'noopener noreferrer' : undefined}
             className={navItemClass(false)}
           >
-            {link.label}
+            <span>{link.label}</span>
           </a>
         )
       })}
@@ -507,12 +507,12 @@ const NavTab = memo(
     )
     return crossHostHref ? (
       <a href={crossHostHref} className={navItemClass(false)}>
-        {label}
+        <span>{label}</span>
         {badge}
       </a>
     ) : (
       <Link to={item.to} className={navItemClass(isActive)}>
-        {label}
+        <span>{label}</span>
         {badge}
       </Link>
     )

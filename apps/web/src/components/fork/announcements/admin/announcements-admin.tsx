@@ -79,9 +79,9 @@ function NavItem({
       )}
     >
       <Icon aria-hidden className={MENU_ICON} />
-      <span className="min-w-0 flex-1 truncate text-left">{children}</span>
+      <span className="min-w-0 flex-1 truncate text-start">{children}</span>
       {count !== undefined ? (
-        <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">
+        <span className="ms-auto shrink-0 text-[11px] tabular-nums text-muted-foreground">
           {count}
         </span>
       ) : null}

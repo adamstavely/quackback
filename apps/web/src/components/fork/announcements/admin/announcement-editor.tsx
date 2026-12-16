@@ -450,7 +450,7 @@ export function AnnouncementEditor({
               </RadioGroup>
               {tier === 'segments' ? (
                 <div
-                  className="ml-6 flex max-h-44 flex-col gap-2 overflow-y-auto rounded-[var(--radius)] border border-border p-3"
+                  className="ms-6 flex max-h-44 flex-col gap-2 overflow-y-auto rounded-[var(--radius)] border border-border p-3"
                   role="group"
                   aria-label="Segments"
                 >

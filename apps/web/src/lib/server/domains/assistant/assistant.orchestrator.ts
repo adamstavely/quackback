@@ -17,6 +17,7 @@ import {
   isNull,
   desc,
   conversationMessages,
+  conversations,
   type AssistantHandoffReason,
 } from '@/lib/server/db'
 import type { AssistantInvolvementId, ConversationId, PrincipalId } from '@quackback/ids'
@@ -39,9 +40,7 @@ import {
   writeActivitySnapshot,
   clearActivitySnapshot,
 } from '@/lib/server/domains/assistant/assistant-activity-snapshot'
-import { enforceAiTokenBudget } from '@/lib/server/domains/settings/tier-enforce'
-import { TierLimitError } from '@/lib/server/errors/tier-limit-error'
-import { isFeatureLive } from '@/lib/server/domains/plan-limits/plan-limits.service'
+import { assistantLiveness } from '@/lib/server/domains/assistant/assistant-liveness'
 import { getLiveWorkflowReferencedAttributeKeys } from '@/lib/server/domains/workflows/workflow.service'
 import { classifyConversationAttributes } from '@/lib/server/domains/conversation-attributes/ai-classification.service'
 import {
@@ -56,7 +55,6 @@ import {
   recordHandoff,
   recordAssistantAnswer,
   setInvolvementRating,
-  isAssistantConfigured,
   respondEligible,
   runAssistantTurn,
   activityToStatus,
@@ -112,8 +110,8 @@ async function triggerLiveAttributeRecheck(conversationId: ConversationId): Prom
 }
 
 /**
- * Run one out-of-band assistant turn for a widget conversation. Gated on a
- * configured AI client and the `assistant.respond` setting; the silence rule
+ * Run one out-of-band assistant turn for a widget conversation. Gated on
+ * {@link assistantLiveness} (AI client, deployment, plan, allowance); the silence rule
  * mutes it when a human has replied since Quinn's last message. Persists Quinn's
  * reply as an ordinary assistant-authored message, maintains the involvement
  * record, and executes any escalation the engine decided on. Best-effort
@@ -137,17 +135,7 @@ export async function previewAssistantTurnForConversation(
   conversationId: ConversationId,
   opts?: { surface?: 'widget' | 'workflow_step' }
 ): Promise<AssistantTurnEligibility> {
-  if (!isAssistantConfigured()) return 'declined'
-  if (!(await isFeatureLive('aiAssistant'))) return 'declined'
-  try {
-    await enforceAiTokenBudget()
-  } catch (err) {
-    if (err instanceof TierLimitError) return 'declined'
-    throw err
-  }
-  const { getMessengerConfig } = await import('@/lib/server/domains/settings/settings.widget')
-  const messenger = await getMessengerConfig()
-  if (messenger.assistant?.respond !== true) return 'declined'
+  if ((await assistantLiveness()) !== 'live') return 'declined'
 
   const [assistantPrincipalId, threadRows] = await Promise.all([
     ensureAssistantPrincipalId(),
@@ -171,30 +159,15 @@ export async function runAssistantTurnForConversation(
     stepInstructions?: string | null
   }
 ): Promise<void> {
-  if (!isAssistantConfigured()) return
-
-  // The plan gate, kept live through the plan limits grace. Without it the
+  // The same verdict the widget fronts conversations by: without it the
   // conversation stays with the team.
-  if (!(await isFeatureLive('aiAssistant'))) {
-    log.info({ conversationId }, 'assistant turn skipped: ai assistant not on this plan')
+  const liveness = await assistantLiveness()
+  if (liveness !== 'live') {
+    if (liveness === 'not_on_plan' || liveness === 'budget_used_up') {
+      log.info({ conversationId, liveness }, 'assistant turn skipped')
+    }
     return
   }
-
-  try {
-    await enforceAiTokenBudget()
-  } catch (err) {
-    if (err instanceof TierLimitError) {
-      log.info({ conversationId }, 'assistant turn skipped: ai token budget exceeded')
-      return
-    }
-    throw err
-  }
-
-  // Messenger config is read uncached, but only past the sync AI-configured gate
-  // above — so it costs a settings round trip solely when AI is set up.
-  const { getMessengerConfig } = await import('@/lib/server/domains/settings/settings.widget')
-  const messenger = await getMessengerConfig()
-  if (messenger.assistant?.respond !== true) return
 
   // Overlap the principal find-or-create with the thread read: the raw read is
   // principal-independent (only the pure mapping needs the id), so both run at
@@ -292,9 +265,11 @@ export async function runAssistantTurnForConversation(
       )
     if (mirrorScope) publishAgentConversationEvent(event, mirrorScope)
   }
-  // Mirrored into the KV cache on every publish (and cleared when the turn ends, in
-  // the finally below) so a subscriber that connects mid-turn can replay the
-  // current state instead of missing it — see assistant-activity-snapshot.ts.
+  // Mirrored into the KV cache on every publish (and cleared when the turn ends)
+  // so a subscriber that connects mid-turn can replay the current state
+  // instead of missing it — see assistant-activity-snapshot.ts. Writes are
+  // chained so they land in publish order and the clear can wait for them.
+  let snapshotWrites: Promise<void> = Promise.resolve()
   const publishActivity = (status: 'thinking' | 'searching_kb' | 'reviewing_conversation') => {
     const event = {
       kind: 'assistant_activity' as const,
@@ -303,12 +278,27 @@ export async function runAssistantTurnForConversation(
       at: new Date().toISOString(),
     }
     publishTurnSignal(event)
-    void writeActivitySnapshot(conversationId, event)
+    snapshotWrites = snapshotWrites
+      .then(() => writeActivitySnapshot(conversationId, event))
+      .catch((err: unknown) =>
+        log.warn({ err, conversationId }, 'assistant activity snapshot write failed')
+      )
   }
+  // Ends the live trace: drains the signals and the snapshot writes, then
+  // clears the snapshot. It runs BEFORE any terminal message (reply, hand-off,
+  // failure floor) is written, so a subscriber that connects on seeing that
+  // message never replays a stale "Thinking...". Memoized: every exit path
+  // calls it and the clear happens once.
+  let traceEnd: Promise<void> | null = null
+  const endActivityTrace = () =>
+    (traceEnd ??= (async () => {
+      await turnSignals
+      await snapshotWrites
+      await clearActivitySnapshot(conversationId)
+    })())
 
-  // The finally is the single place the snapshot is cleared: every exit —
-  // suppressed, hand-off, answered, or the failure floor below — must leave
-  // no stale trace for a later subscriber to replay.
+  // Every exit — suppressed, hand-off, answered, or the failure floor below —
+  // must leave no stale trace for a later subscriber to replay.
   try {
     const result = await runAssistantTurn({
       messages,
@@ -354,8 +344,9 @@ export async function runAssistantTurnForConversation(
         })
       },
     })
-    // Every streamed signal is out before the reply that replaces them.
-    await turnSignals
+    // Every streamed signal is out, and the trace is cleared, before the
+    // reply that replaces them.
+    await endActivityTrace()
     // Suppressed by the engine's own silence check — nothing to persist. An
     // honest cannot-answer outcome is still a customer-visible terminal reply
     // and must be persisted; it simply must not advance resolution state.
@@ -418,6 +409,7 @@ export async function runAssistantTurnForConversation(
       closedThisTurn: result.trace.toolCalls.some(
         (call) => call.name === 'end_conversation' && call.outcome === 'executed'
       ),
+      answer: true,
     })
 
     if (result.escalation?.mode === 'handoff') {
@@ -479,7 +471,7 @@ export async function runAssistantTurnForConversation(
     } else {
       log.error({ err, conversationId }, 'assistant turn failed; escalating to a human')
     }
-    await turnSignals
+    await endActivityTrace()
     try {
       await runAssistantFailureFloor(conversationId, assistantPrincipalId)
     } catch (floorErr) {
@@ -489,9 +481,8 @@ export async function runAssistantTurnForConversation(
       throw err
     }
   } finally {
-    // Every exit drains its signals before the snapshot is cleared.
-    await turnSignals
-    await clearActivitySnapshot(conversationId)
+    // The abort path and any early exit end the trace here.
+    await endActivityTrace()
   }
 }
 
@@ -608,7 +599,14 @@ export async function attributeCsatIfLastHandler(
       .orderBy(desc(conversationMessages.createdAt), desc(conversationMessages.id))
       .limit(1)
     if (!last || last.principalId !== assistantPrincipal.id) return
-    await setInvolvementRating(involvement.id, rating)
+    // The rating on file, not the one this call was given: a change from the
+    // emailed link can land before an earlier call's attribution does.
+    const [current] = await db
+      .select({ rating: conversations.csatRating })
+      .from(conversations)
+      .where(eq(conversations.id, conversationId))
+      .limit(1)
+    await setInvolvementRating(involvement.id, current?.rating ?? rating)
   } catch (err) {
     log.warn({ err }, 'attribute csat to assistant involvement failed')
   }

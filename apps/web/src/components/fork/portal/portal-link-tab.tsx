@@ -56,7 +56,7 @@ export function PortalLinkTab({
   if (crossHost) {
     return (
       <a href={crossHost} className={className(false)}>
-        {label}
+        <span>{label}</span>
       </a>
     )
   }
@@ -66,7 +66,7 @@ export function PortalLinkTab({
       aria-current={isActive ? 'page' : undefined}
       className={className(isActive)}
     >
-      {label}
+      <span>{label}</span>
     </Link>
   )
 }

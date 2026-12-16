@@ -1,4 +1,4 @@
-import type { IntlShape } from 'react-intl'
+import type { IntlShape, MessageDescriptor } from 'react-intl'
 
 /**
  * Fork copy is English-only (decision D-U3). It still goes through react-intl
@@ -16,4 +16,15 @@ export function forkMessage(
   values?: Record<string, string | number>
 ): string {
   return intl.formatMessage({ id, defaultMessage: english }, values)
+}
+
+/**
+ * A message descriptor for fork copy, for upstream components that take one
+ * (the admin rail since 0.17). Built from arguments, like `forkMessage`, so it
+ * stays outside the catalogs; `defaultMessage` is what every reader sees.
+ * Ids start with `fork.`, which no upstream message area claims, so upstream's
+ * area checks never count fork copy as one of theirs.
+ */
+export function forkDescriptor(id: string, english: string): MessageDescriptor {
+  return { id, defaultMessage: english }
 }

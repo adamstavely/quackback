@@ -17,6 +17,8 @@ function incident(over: Partial<PublicStatusIncident>): PublicStatusIncident {
     scheduledEndAt: null,
     startedAt: new Date(NOW.getTime() - HOUR),
     resolvedAt: null,
+    postedAt: new Date(NOW.getTime() - HOUR),
+    nextUpdateAt: null,
     affectedComponents: [],
     updates: [],
     ...over,

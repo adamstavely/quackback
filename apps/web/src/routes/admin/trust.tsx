@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { TrustAdmin } from '@/components/fork/trust/admin/trust-admin'
+import { adminPageHead } from '@/lib/client/admin-head'
 
 export const TRUST_VIEWS = [
   'settings',
@@ -18,7 +19,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute('/admin/trust')({
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: 'Trust & Security' }] }),
+  head: adminPageHead('Trust & Security'),
   component: TrustPage,
 })
 

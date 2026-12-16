@@ -200,6 +200,12 @@ export interface ConversationMessageDTO {
   contentJson: TiptapContent | null
   /** True when this message arrived via the email channel (inbound reply). */
   viaEmail: boolean
+  /** The email was longer than a message holds, so the message is its start.
+   *  `'attached'`: the whole text is among the attachments. `'dropped'`: it
+   *  could not be kept (no file storage, or the file was refused). `'html'`:
+   *  the email's HTML was longer than is converted, so the formatted body
+   *  stops there and nothing attached is the whole email. */
+  emailBodyCut?: 'attached' | 'dropped' | 'html'
   /** Outbound delivery onto a thread-addressed channel (GitHub issue, etc.).
    *  Null/absent for messenger, email, inbound, and notes. Optional so existing
    *  fixtures do not all need updating; toMessageDTO always sets it. */
@@ -359,6 +365,9 @@ export interface ConversationDTO {
   agentLastReadAt: string | null
   /** Post-conversation CSAT rating (1-5), or null if not yet rated. */
   csatRating: number | null
+  /** The customer's comment on their rating; agent-only, and only on a
+   *  single-conversation read (the inbox list leaves it out). */
+  csatComment?: string | null
   /** Captured contact email for an anonymous visitor; agent-only, null otherwise. */
   visitorEmail: string | null
   /** When the conversation was resolved/closed (ISO), or null while still active. */
@@ -401,18 +410,19 @@ export interface ConversationDTO {
 /**
  * Per-conversation inbox-translation activation state (P2-D.1), projected
  * from the conversation row's translation_enabled / detected_customer_language
- * / translation_dismissed_at columns. Agent-only.
+ * / translation_dismissed_at columns and the workspace's automatic translation. Agent-only.
  */
 export interface ConversationTranslationStateDTO {
-  /** Manual activation toggle — when true, incoming messages render
-   *  translated and outgoing replies are translated before sending. */
+  /** A teammate turned translation on, or it is automatic for the
+   *  customer's language: incoming messages render translated and outgoing
+   *  replies are translated before sending. */
   enabled: boolean
   /** Best-effort, once-detected primary language of the customer's messages
    *  (a bare BCP-47 primary subtag, e.g. "fr"), or null before detection has
    *  run (or found nothing to detect from). */
   detectedCustomerLanguage: string | null
   /** True once a teammate has dismissed the auto-suggest banner for this
-   *  conversation, so it stays dismissed rather than reappearing every load. */
+   *  conversation or turned translation off, so it stays dismissed rather than reappearing every load. */
   suggestionDismissed: boolean
 }
 
@@ -602,4 +612,13 @@ export function conversationIdOf(event: ConversationStreamEvent): ConversationId
 
 /** Hard caps shared by client + server validation. */
 export const MAX_CONVERSATION_MESSAGE_LENGTH = 4000
+/**
+ * The longest body a message that arrived by email is stored with. The limit
+ * above is the composer's: nobody types a 4,000-character chat message, and
+ * people do write emails that long. This one is a storage bound and not an
+ * editorial one. It keeps the full-text index of a message under its size
+ * limit whatever the text is made of, and a longer body keeps its start in the
+ * message and travels whole as an attached text file.
+ */
+export const MAX_EMAIL_MESSAGE_LENGTH = 100_000
 export const MAX_CONVERSATION_ATTACHMENTS = 10

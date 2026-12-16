@@ -68,7 +68,7 @@ export function AnnouncementTemplatesView({
           Templates
         </h2>
         {canManage ? (
-          <Button size="sm" className="ml-auto" onClick={() => setEditing('new')}>
+          <Button size="sm" className="ms-auto" onClick={() => setEditing('new')}>
             <PlusIcon aria-hidden className="size-4" />
             New template
           </Button>

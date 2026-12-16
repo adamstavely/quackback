@@ -1,4 +1,5 @@
 import type { PortalSection } from '@/lib/shared/custom-domains'
+import { forkDescriptor } from './copy'
 
 /**
  * The fork's portal sections (seam T-22): parts of the portal that are not one
@@ -23,6 +24,11 @@ export const FORK_SECTION_PREFIXES: ReadonlyArray<[string, PortalSection]> = [['
 /** How the admin pages name each section. */
 export const FORK_SECTION_LABELS: Record<ForkPortalSection, string> = {
   trust: 'Trust & Security',
+}
+
+/** The same names as message descriptors, for the admin's translated domain pages (0.17). */
+export const FORK_SECTION_LABEL_MESSAGES = {
+  trust: forkDescriptor('fork.domains.usedFor.trust', 'Trust & Security'),
 }
 
 /** The name the Custom domains dialog suggests in front of a domain. */
