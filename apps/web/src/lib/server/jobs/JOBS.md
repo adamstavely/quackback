@@ -476,6 +476,7 @@ went stale the moment a queue moved.
 | `integration-sync`                | —              | 5           | 6        | 90s   |
 | `integration-sync-sweep`          | `* * * * *`    | 1           | 1        | 60s   |
 | `integration-sync-retention`      | `45 2 * * *`   | 1           | 3        | 60s   |
+| `customer-field-sync`             | `* * * * *`    | 1           | 3        | 60s   |
 | `jira-webhook-refresh`            | `* * * * *`    | 1           | 3        | 60s   |
 | `event-dispatch`                  | —              | 5           | 10       | 60s   |
 | `event-reactions`                 | —              | 1           | 3        | 60s   |
@@ -492,6 +493,8 @@ went stale the moment a queue moved.
 | `post-language-name`              | —              | 1           | 3        | 60s   |
 | `assistant-document-ingest`       | —              | 1           | 3        | 300s  |
 | `assistant-document-upload-sweep` | `35 * * * *`   | 1           | 1        | 60s   |
+| `assistant-native-split`          | `* * * * *`    | 1           | 3        | 60s   |
+| `assistant-native-embed`          | —              | 1           | 3        | 120s  |
 | `assistant-knowledge-embed`       | —              | 1           | 3        | 120s  |
 | `assistant-website-sync`          | —              | 1           | 2        | 120s  |
 | `assistant-website-sync-sweep`    | `5 * * * *`    | 1           | 1        | 60s   |
