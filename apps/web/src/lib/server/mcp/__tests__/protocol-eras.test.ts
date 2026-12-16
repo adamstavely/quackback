@@ -178,7 +178,7 @@ describe('MCP 2026-07-28 (stateless, per-request envelope)', () => {
       outputSchema?: { type?: string }
     }[]
     // FORK-SEAM(T-21): upstream's tools plus the fork's.
-    expect(tools).toHaveLength(43 + FORK_MCP_TOOL_NAMES.length)
+    expect(tools).toHaveLength(69 + FORK_MCP_TOOL_NAMES.length)
     const search = tools.find((tool) => tool.name === 'search')
     expect(search?.title).toBe('Search workspace')
     const schemes = [{ type: 'oauth2', scopes: ['read:feedback', 'read:article'] }]
@@ -331,7 +331,7 @@ describe('MCP 2025-11-25 (initialize, then stateless JSON)', () => {
 
     const list = await json(await handleMcpRequest(legacy('tools/list')))
     // FORK-SEAM(T-21): upstream's tools plus the fork's.
-    expect(list.result?.tools).toHaveLength(43 + FORK_MCP_TOOL_NAMES.length)
+    expect(list.result?.tools).toHaveLength(69 + FORK_MCP_TOOL_NAMES.length)
     const legacySearch = (list.result?.tools as { name: string; securitySchemes?: unknown }[]).find(
       (tool) => tool.name === 'search'
     )

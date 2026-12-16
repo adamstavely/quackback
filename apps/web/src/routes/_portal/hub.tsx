@@ -13,7 +13,7 @@ import { publicStatusPageQueries } from '@/lib/client/queries/status'
 import { getMyConversationsFn, submitCsatFn } from '@/lib/server/functions/conversation'
 import { getMyHubFeedbackFn } from '@/lib/server/functions/fork/hub'
 import { getTrustHubSummaryFn } from '@/lib/server/functions/fork/trust-portal'
-import { DEFAULT_LOCALE, loadAreaMessages } from '@/lib/shared/i18n'
+import { DEFAULT_LOCALE, seedAreaMessages } from '@/lib/shared/i18n'
 import { forkMessage } from '@/lib/shared/fork/copy'
 
 /** Rows shown before "View all" takes over; the full lists live on their own pages. */
@@ -25,8 +25,9 @@ export const Route = createFileRoute('/_portal/hub')({
   loader: async ({ context }) => ({
     workspaceName: context.settings?.name ?? 'Quackback',
     baseUrl: context.baseUrl ?? '',
-    helpCenterMessages: await loadAreaMessages(
-      context.acceptLanguageLocale ?? DEFAULT_LOCALE,
+    // As the help center's own layout reads them (none in English).
+    helpCenterMessages: await seedAreaMessages(
+      context.visitorLocale ?? DEFAULT_LOCALE,
       'helpCenter'
     ),
     // Null when Trust & Security is off; the hub then keeps the full status card.

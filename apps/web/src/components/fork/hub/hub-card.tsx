@@ -49,7 +49,7 @@ export function HubCardHeader({
         </h2>
         {description ? <p className="text-[13px] text-muted-foreground">{description}</p> : null}
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-3.5">
+      <div className="ms-auto flex shrink-0 items-center gap-3.5">
         {viewAll ? (
           <Button asChild variant="link" size="sm" className="px-0 text-foreground underline">
             <SectionLink to={viewAll.to} search={viewAll.search}>

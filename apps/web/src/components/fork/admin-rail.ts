@@ -1,25 +1,24 @@
 import { FlagIcon, ShieldCheckIcon } from '@heroicons/react/24/solid'
 import { PERMISSIONS } from '@/lib/shared/permissions'
+import { forkDescriptor } from '@/lib/shared/fork/copy'
 
 /**
  * Fork areas in the admin rail (seam F-4 in `components/admin/admin-sidebar.tsx`).
  * Each item sits after the item named by `after` (upstream's, or an earlier fork item), or before Analytics
- * when that item is hidden. Fork labels are English (D-N1); `labelId` falls
- * back to `label` because the fork adds no catalogue entries. Like upstream's
+ * when that item is hidden. Fork labels are English (D-N1, D-U3): descriptors
+ * built by `forkDescriptor`, outside the catalogues. Like upstream's
  * items since 0.16, an item shows only to someone holding its `permission`.
  */
 export const FORK_RAIL_ITEMS = [
   {
-    label: 'Announcements',
-    labelId: 'admin.nav.forkAnnouncements',
+    label: forkDescriptor('fork.admin.nav.announcements', 'Announcements'),
     href: '/admin/announcements',
     icon: FlagIcon,
     permission: PERMISSIONS.ANNOUNCEMENT_VIEW,
     after: '/admin/status',
   },
   {
-    label: 'Trust & Security',
-    labelId: 'admin.nav.forkTrust',
+    label: forkDescriptor('fork.admin.nav.trust', 'Trust & Security'),
     href: '/admin/trust',
     icon: ShieldCheckIcon,
     permission: PERMISSIONS.TRUST_VIEW,

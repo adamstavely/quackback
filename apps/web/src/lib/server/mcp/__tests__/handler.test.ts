@@ -847,6 +847,7 @@ describe('MCP HTTP Handler', () => {
       expect(toolNames).toContain('suggest_post')
       expect(toolNames).toContain('share_post')
       expect(toolNames).toContain('set_conversation_status')
+      expect(toolNames).toContain('set_person_language')
       expect(toolNames).toContain('list_tickets')
       expect(toolNames).toContain('get_ticket')
       expect(toolNames).toContain('create_ticket')
@@ -862,7 +863,7 @@ describe('MCP HTTP Handler', () => {
       // Settings change directly through update_settings; no tool files a settings card.
       expect(toolNames).not.toContain('propose_settings_change')
       // FORK-SEAM(T-21): upstream's tools plus the fork's.
-      expect(toolNames).toHaveLength(43 + Object.keys(FORK_MCP_TOOL_SCOPES).length)
+      expect(toolNames).toHaveLength(69 + Object.keys(FORK_MCP_TOOL_SCOPES).length)
     })
 
     it('should handle resources/list request', async () => {
@@ -991,7 +992,8 @@ describe('MCP HTTP Handler', () => {
           title: 'Title only post',
           content: '',
         }),
-        expect.any(Object)
+        expect.any(Object),
+        expect.objectContaining({ attachmentSender: expect.any(Object) })
       )
     })
 
@@ -1342,7 +1344,8 @@ describe('MCP HTTP Handler', () => {
       expect(mockCreateComment).toHaveBeenCalledWith(
         expect.objectContaining({ isPrivate: true }),
         expect.any(Object),
-        expect.any(Object)
+        expect.any(Object),
+        expect.objectContaining({ attachmentSender: expect.any(Object) })
       )
     })
 
@@ -1659,6 +1662,46 @@ describe('MCP HTTP Handler', () => {
       const text = JSON.parse(body.result.content[0].text)
       expect(text.id).toBe('changelog_01test')
       expect(text.status).toBe('published')
+    })
+
+    it('passes announceOnLauncher through create_changelog and update_changelog', async () => {
+      const { createChangelog, updateChangelog } =
+        await import('@/lib/server/domains/changelog/changelog.service')
+      const handleMcpRequest = await initializeSession()
+
+      await handleMcpRequest(
+        mcpRequest(
+          jsonRpcRequest('tools/call', {
+            name: 'create_changelog',
+            arguments: { title: 'v1.0', content: 'New features', announceOnLauncher: false },
+          })
+        )
+      )
+      expect(vi.mocked(createChangelog).mock.lastCall?.[0]).toMatchObject({
+        announceOnLauncher: false,
+      })
+
+      await handleMcpRequest(
+        mcpRequest(
+          jsonRpcRequest('tools/call', {
+            name: 'update_changelog',
+            arguments: { changelogId: 'changelog_01test', announceOnLauncher: true },
+          })
+        )
+      )
+      expect(vi.mocked(updateChangelog).mock.lastCall?.[1]).toMatchObject({
+        announceOnLauncher: true,
+      })
+
+      await handleMcpRequest(
+        mcpRequest(
+          jsonRpcRequest('tools/call', {
+            name: 'update_changelog',
+            arguments: { changelogId: 'changelog_01test', title: 'Renamed' },
+          })
+        )
+      )
+      expect(vi.mocked(updateChangelog).mock.lastCall?.[1]).not.toHaveProperty('announceOnLauncher')
     })
 
     // ── delete_changelog tool ───────────────────────────────────────────

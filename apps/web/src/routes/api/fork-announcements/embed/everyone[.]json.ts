@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { publicWorkspaceCacheHeaders } from '@/lib/server/workspaces/http-cache'
+import { privateWorkspaceCacheHeaders } from '@/lib/server/workspaces/http-cache'
 
 /**
  * The identity-free banner feed for internal apps that embed the banner
@@ -28,7 +28,7 @@ export const Route = createFileRoute('/api/fork-announcements/embed/everyone.jso
         return Response.json(feed, {
           headers: {
             'Access-Control-Allow-Origin': '*',
-            ...publicWorkspaceCacheHeaders(30),
+            ...privateWorkspaceCacheHeaders(30),
           },
         })
       },

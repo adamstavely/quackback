@@ -85,7 +85,7 @@ export function AnnouncementList({
           {title}
         </h2>
         {canManage ? (
-          <Button size="sm" className="ml-auto" onClick={() => open('new')}>
+          <Button size="sm" className="ms-auto" onClick={() => open('new')}>
             <PlusIcon aria-hidden className="size-4" />
             New announcement
           </Button>
@@ -174,7 +174,7 @@ function AnnouncementRow({
           <button
             type="button"
             onClick={onOpen}
-            className="min-w-0 truncate rounded-sm text-left text-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-0 truncate rounded-sm text-start text-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="sr-only">{KIND_PRESETS[item.kind].label}: </span>
             {item.title}

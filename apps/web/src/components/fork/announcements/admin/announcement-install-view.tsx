@@ -20,7 +20,7 @@ function Snippet({ id, label, code }: { id: string; label: string; code: string 
           type="button"
           variant="ghost"
           size="sm"
-          className="ml-auto"
+          className="ms-auto"
           onClick={() => void copy()}
           aria-describedby={`${id}-label`}
         >
@@ -102,7 +102,7 @@ export function AnnouncementInstallView({ embedEnabled }: { embedEnabled: boolea
 
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-medium text-foreground">Good to know</h3>
-          <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
+          <ul className="list-disc space-y-1.5 ps-5 text-muted-foreground">
             <li>
               Embedded apps show banners whose audience is “Everyone”. Banners for specific segments
               stay in the portal for now.

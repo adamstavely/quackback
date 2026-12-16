@@ -1,3 +1,4 @@
+import { useOptionalIntl } from '@/components/ui/use-optional-intl'
 import { useState } from 'react'
 import { FunnelIcon } from '@heroicons/react/24/solid'
 import { Button } from '@/components/ui/button'
@@ -30,10 +31,11 @@ export function AdminFilterLayout({
   scrollContent = true,
   headerTitle,
 }: AdminFilterLayoutProps) {
+  const intl = useOptionalIntl()
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   return (
-    <div className="flex h-full">
+    <div className="group/filter-layout flex h-full">
       {/* Filters - Desktop */}
       <aside
         data-side-pane=""
@@ -58,21 +60,29 @@ export function AdminFilterLayout({
         )}
       </aside>
 
-      {/* Mobile filter button */}
-      <div className="lg:hidden fixed bottom-4 left-4 z-50">
+      {/* Mobile filter button. A page with its own actions down there hides it on a phone. */}
+      <div className="max-sm:group-has-[[data-hides-filter-button]]/filter-layout:hidden lg:hidden fixed bottom-4 start-4 z-50">
         <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
           <SheetTrigger asChild>
             <Button size="lg">
-              <FunnelIcon className="h-4 w-4 mr-2" />
-              Filters
+              <FunnelIcon className="h-4 w-4 me-2" />
+              {intl.formatMessage({
+                id: 'admin.shell.filterLayout.filters',
+                defaultMessage: 'Filters',
+              })}
               {hasActiveFilters && (
-                <span className="ml-2 h-2 w-2 rounded-full bg-primary-foreground" />
+                <span className="ms-2 h-2 w-2 rounded-full bg-primary-foreground" />
               )}
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-80 p-0">
             <SheetHeader className="px-4 py-3 border-b border-border/50">
-              <SheetTitle>Filters</SheetTitle>
+              <SheetTitle>
+                {intl.formatMessage({
+                  id: 'admin.shell.filterLayout.filters',
+                  defaultMessage: 'Filters',
+                })}
+              </SheetTitle>
             </SheetHeader>
             <ScrollArea className="h-[calc(100vh-60px)]">
               <div className="p-2.5">{filters}</div>

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { publicWorkspaceCacheHeaders } from '@/lib/server/workspaces/http-cache'
+import { privateWorkspaceCacheHeaders } from '@/lib/server/workspaces/http-cache'
 // The platform's own Inter (the portal loads the same file through globals.css),
 // inlined at build time so it is served from this instance and never fetched
 // from anywhere else.
@@ -19,7 +19,7 @@ export const Route = createFileRoute('/api/fork-announcements/embed/inter.woff2'
           headers: {
             'Content-Type': 'font/woff2',
             'Access-Control-Allow-Origin': '*',
-            ...publicWorkspaceCacheHeaders(7 * 24 * 60 * 60),
+            ...privateWorkspaceCacheHeaders(7 * 24 * 60 * 60),
           },
         })
       },

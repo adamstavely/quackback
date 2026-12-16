@@ -372,6 +372,18 @@ describe('runAssistantTurnForConversation gate', () => {
     expect(assistantMock.runAssistantTurn).not.toHaveBeenCalled()
   })
 
+  it('skips the turn when the agent is off but replying', async () => {
+    // Switched off with replies left on, as an older settings card saved it.
+    // The widget fronts the team then, so the agent must not answer either.
+    getMessengerConfig.mockResolvedValue({ assistant: { enabled: false, respond: true } })
+    assistantMock.runAssistantTurn.mockResolvedValue(answered({}))
+    expect(await previewAssistantTurnForConversation(CONV)).toBe('declined')
+    await runAssistantTurnForConversation(CONV)
+    expect(assistantMock.loadConversationThread).not.toHaveBeenCalled()
+    expect(assistantMock.runAssistantTurn).not.toHaveBeenCalled()
+    expect(insertedMessages).toHaveLength(0)
+  })
+
   it('does not run when the AI client is not configured', async () => {
     assistantMock.isAssistantConfigured.mockReturnValue(false)
     await runAssistantTurnForConversation(CONV)
@@ -437,7 +449,7 @@ describe('runAssistantTurnForConversation gate', () => {
       new TierLimitError({ limit: 'aiTokensPerMonth', message: 'over budget' })
     )
     await expect(runAssistantTurnForConversation(CONV)).resolves.toBeUndefined()
-    expect(getMessengerConfig).not.toHaveBeenCalled()
+    expect(assistantMock.loadConversationThread).not.toHaveBeenCalled()
     expect(assistantMock.runAssistantTurn).not.toHaveBeenCalled()
     expect(insertedMessages).toHaveLength(0)
   })
@@ -881,6 +893,77 @@ describe('runAssistantTurnForConversation activity snapshot (Redis mirror)', () 
     assistantMock.runAssistantTurn.mockResolvedValue(answered({}))
     await runAssistantTurnForConversation(CONV)
     expect(mockClearActivitySnapshot).toHaveBeenCalledWith(CONV)
+  })
+
+  // A stream that opens the moment the reply is published must not replay a
+  // stale "Thinking..." under the answer: the snapshot is gone before any
+  // reply or hand-off message is written.
+  it('clears the snapshot before the reply is persisted', async () => {
+    const insertedAtClear: number[] = []
+    mockClearActivitySnapshot.mockImplementation(async () => {
+      insertedAtClear.push(insertedMessages.length)
+    })
+    assistantMock.runAssistantTurn.mockImplementation(
+      async (input: { onActivity: (a: unknown) => void }) => {
+        input.onActivity({ kind: 'thinking' })
+        return answered({})
+      }
+    )
+    try {
+      await runAssistantTurnForConversation(CONV)
+    } finally {
+      mockClearActivitySnapshot.mockImplementation(async () => {})
+    }
+    expect(insertedMessages.length).toBeGreaterThan(0)
+    expect(insertedAtClear[0]).toBe(0)
+  })
+
+  it('clears the snapshot before the failure floor posts its hand-off message', async () => {
+    const insertedAtClear: number[] = []
+    mockClearActivitySnapshot.mockImplementation(async () => {
+      insertedAtClear.push(insertedMessages.length)
+    })
+    assistantMock.runAssistantTurn.mockRejectedValue(new Error('provider exhausted'))
+    try {
+      await runAssistantTurnForConversation(CONV)
+    } finally {
+      mockClearActivitySnapshot.mockImplementation(async () => {})
+    }
+    expect(insertedMessages).toHaveLength(1)
+    expect(insertedAtClear[0]).toBe(0)
+  })
+
+  it('clears the snapshot only after every in-flight snapshot write has landed', async () => {
+    const order: string[] = []
+    let releaseWrite!: () => void
+    mockWriteActivitySnapshot.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseWrite = () => {
+            order.push('write')
+            resolve()
+          }
+        })
+    )
+    mockClearActivitySnapshot.mockImplementation(async () => {
+      order.push('clear')
+    })
+    assistantMock.runAssistantTurn.mockImplementation(
+      async (input: { onActivity: (a: unknown) => void }) => {
+        input.onActivity({ kind: 'thinking' })
+        return answered({})
+      }
+    )
+    try {
+      const turn = runAssistantTurnForConversation(CONV)
+      await new Promise((r) => setTimeout(r, 20))
+      releaseWrite()
+      await turn
+    } finally {
+      mockClearActivitySnapshot.mockImplementation(async () => {})
+    }
+    expect(order[0]).toBe('write')
+    expect(order).toContain('clear')
   })
 
   it('clears the snapshot on the hand-off path', async () => {

@@ -288,7 +288,10 @@ function ControlsPreview({
                 className="flex items-center justify-between gap-3 text-base font-semibold tracking-tight text-foreground hover:underline"
               >
                 {group.name}
-                <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <ChevronRightIcon
+                  aria-hidden
+                  className="rtl:-scale-x-100 size-4 shrink-0 text-muted-foreground"
+                />
               </Link>
               <ul className="flex flex-col gap-2.5">
                 {group.controls.slice(0, 3).map((c) => (
@@ -429,7 +432,7 @@ export function TrustSubprocessors({ content }: { content: TrustPageContent }): 
         {t(intl, 'subprocessors', 'Subprocessors')}
       </h2>
       <div className={cn(PANEL, 'overflow-x-auto')}>
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full min-w-[640px] text-start text-sm">
           <caption className="sr-only">
             {t(intl, 'subprocessors.caption', 'Services that process data for this app')}
           </caption>
@@ -493,7 +496,10 @@ export function TrustFaq({ content }: { content: TrustPageContent }): ReactEleme
                   <span className="text-xs text-muted-foreground">{article.description}</span>
                 ) : null}
               </span>
-              <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              <ChevronRightIcon
+                aria-hidden
+                className="rtl:-scale-x-100 size-4 shrink-0 text-muted-foreground"
+              />
             </a>
           </li>
         ))}

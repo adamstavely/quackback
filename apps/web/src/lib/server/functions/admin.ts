@@ -302,6 +302,18 @@ export const forceSignOutUserFn = createServerFn({ method: 'POST' })
   })
 
 /**
+ * How many open conversations and tickets a teammate owns, for the Remove
+ * teammate dialog: once removed, they show as unassigned.
+ */
+export const fetchOpenWorkOwnedByFn = createServerFn({ method: 'GET' })
+  .validator(principalIdSchema)
+  .handler(async ({ data }) => {
+    await requireAuth({ permission: PERMISSIONS.MEMBER_MANAGE })
+    const { countOpenWorkOwnedBy } = await import('@/lib/server/domains/principals/open-work')
+    return { count: await countOpenWorkOwnedBy(data.principalId as PrincipalId) }
+  })
+
+/**
  * Remove a team member (converts to portal user, admin only)
  */
 export const removeTeamMemberFn = createServerFn({ method: 'POST' })
@@ -352,11 +364,14 @@ export const setLaunchTaskResolutionFn = createServerFn({ method: 'POST' })
   .validator(taskResolutionSchema)
   .handler(async ({ data }) => {
     log.debug({ task_id: data.taskId, resolution: data.resolution }, 'set launch task resolution')
-    await requireAuth({ permission: PERMISSIONS.SETTINGS_MANAGE })
-    const { buildLaunchTasks, withLaunchTaskResolution } =
-      await import('@/lib/shared/launch-checklist')
+    const auth = await requireAuth({ permission: PERMISSIONS.SETTINGS_MANAGE })
+    const { withLaunchTaskResolution } = await import('@/lib/shared/launch-checklist')
+    const { launchTabs } = await import('@/lib/shared/launch-tabs')
     const status = await fetchOnboardingStatus()
-    const task = buildLaunchTasks(status).find((candidate) => candidate.id === data.taskId)
+    // Any step on any tab, whichever module's tab it is on.
+    const task = launchTabs(status)
+      .tabs.flatMap((tab) => tab.steps)
+      .find((candidate) => candidate.id === data.taskId)
     if (!task) throw new ValidationError('UNKNOWN_LAUNCH_TASK', 'Unknown launch task')
     if (task.classification === 'first_win' && data.resolution) {
       throw new ValidationError('LAUNCH_MILESTONE_NOT_SKIPPABLE', 'The milestone cannot be skipped')
@@ -386,6 +401,13 @@ export const setLaunchTaskResolutionFn = createServerFn({ method: 'POST' })
     }))
 
     log.info({ task_id: data.taskId, resolution: storedResolution }, 'launch task resolution saved')
+    if (storedResolution) {
+      const { emitPlgEvent } = await import('@/lib/server/plg-events')
+      await emitPlgEvent(
+        { name: 'launch_step_skipped', surface: 'launch_plan', actionId: data.taskId },
+        { workspaceId: auth.settings.id, principalId: auth.principal.id }
+      )
+    }
     return { taskResolutions: state.taskResolutions ?? {} }
   })
 
@@ -1097,8 +1119,6 @@ export const resendInvitationFn = createServerFn({ method: 'POST' })
       )
     }
 
-    const { getEmailSafeUrl } = await import('@/lib/server/storage/s3')
-    const logoUrl = getEmailSafeUrl(auth.settings.logoKey) ?? undefined
     let result: Awaited<ReturnType<typeof sendInvitationEmail>>
     try {
       const { sealedRecipient } = await import('@/lib/server/email/recipient')
@@ -1108,10 +1128,9 @@ export const resendInvitationFn = createServerFn({ method: 'POST' })
         inviteeName: invitationRecord.name || undefined,
         workspaceName: auth.settings.name,
         inviteLink,
-        logoUrl,
         copy: await (
           await import('@/lib/server/domains/onboarding/onboarding-email-copy')
-        ).invitationCopyForRequest(auth.user.name, invitationRecord.name, auth.settings.name),
+        ).invitationCopyInMainLanguage(auth.user.name, invitationRecord.name, auth.settings.name),
       })
     } catch (sendError) {
       // The new link never went out — drop it from the set and revoke it.
@@ -1207,6 +1226,7 @@ const weightConfigSchema = z.object({
 
 export const createSegmentSchema = z.object({
   name: z.string().min(1),
+  slug: z.string().optional(),
   description: z.string().optional(),
   type: z.enum(['manual', 'dynamic']),
   color: z.string().optional(),
@@ -1218,6 +1238,7 @@ export const createSegmentSchema = z.object({
 const updateSegmentSchema = z.object({
   segmentId: z.string(),
   name: z.string().min(1).optional(),
+  slug: z.string().optional(),
   description: z.string().nullable().optional(),
   color: z.string().optional(),
   rules: segmentRulesSchema.nullable().optional(),
@@ -1274,8 +1295,13 @@ export const createSegmentFn = createServerFn({ method: 'POST' })
   .validator(createSegmentSchema)
   .handler(async ({ data }) => {
     log.info({ name: data.name }, 'create segment')
-    await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
-    const segment = await createSegment(data as CreateSegmentInput)
+    const auth = await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const { actorFromAuth } = await import('@/lib/server/audit/log')
+    const segment = await createSegment(
+      data as CreateSegmentInput,
+      actorFromAuth(auth),
+      getRequestHeaders()
+    )
 
     // Set up auto-evaluation schedule if configured
     if (segment.type === 'dynamic' && segment.evaluationSchedule?.enabled) {
@@ -1300,9 +1326,15 @@ export const updateSegmentFn = createServerFn({ method: 'POST' })
   .validator(updateSegmentSchema)
   .handler(async ({ data }) => {
     log.info({ segment_id: data.segmentId }, 'update segment')
-    await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const auth = await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const { actorFromAuth } = await import('@/lib/server/audit/log')
     const { segmentId, ...updates } = data
-    const segment = await updateSegment(segmentId as SegmentId, updates as UpdateSegmentInput)
+    const segment = await updateSegment(
+      segmentId as SegmentId,
+      updates as UpdateSegmentInput,
+      actorFromAuth(auth),
+      getRequestHeaders()
+    )
 
     // Update evaluation schedule
     if (updates.evaluationSchedule !== undefined) {
@@ -1333,9 +1365,10 @@ export const deleteSegmentFn = createServerFn({ method: 'POST' })
   .validator(segmentByIdSchema)
   .handler(async ({ data }) => {
     log.info({ segment_id: data.segmentId }, 'delete segment')
-    await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const auth = await requireAuth({ permission: PERMISSIONS.SEGMENT_MANAGE })
+    const { actorFromAuth } = await import('@/lib/server/audit/log')
 
-    await deleteSegment(data.segmentId as SegmentId)
+    await deleteSegment(data.segmentId as SegmentId, actorFromAuth(auth), getRequestHeaders())
     log.info({ segment_id: data.segmentId }, 'segment deleted')
     return { segmentId: data.segmentId }
   })

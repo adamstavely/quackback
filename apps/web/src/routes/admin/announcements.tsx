@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { AnnouncementsAdmin } from '@/components/fork/announcements/admin/announcements-admin'
+import { adminPageHead } from '@/lib/client/admin-head'
 
 export const ANNOUNCEMENT_VIEWS = [
   'live',
@@ -21,7 +22,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute('/admin/announcements')({
   validateSearch: searchSchema,
-  head: () => ({ meta: [{ title: 'Announcements' }] }),
+  head: adminPageHead('Announcements'),
   component: AnnouncementsPage,
 })
 

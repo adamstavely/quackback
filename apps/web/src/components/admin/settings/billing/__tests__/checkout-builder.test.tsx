@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
+import { renderInEnglish } from '@/test/english-intl'
 import '@testing-library/jest-dom/vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { BillingCatalogue } from '@/lib/server/control-plane/client'
 import type { BillingProjectionOverview } from '@/lib/server/domains/billing/projection-overview'
@@ -82,7 +83,7 @@ const freeOverview: BillingProjectionOverview = {
     { id: 'business', name: 'Business' },
     { id: 'enterprise', name: 'Enterprise' },
   ],
-  seats: { used: 3, pending: 1, members: 2, purchased: null },
+  seats: { used: 3, pending: 1, members: 2 },
   ai: null,
   hideBranding: false,
 }
@@ -93,7 +94,7 @@ const proOverview: BillingProjectionOverview = {
   planName: 'Business',
   status: 'active',
   canManageBilling: true,
-  seats: { used: 7, pending: 1, members: 6, purchased: null },
+  seats: { used: 7, pending: 1, members: 6 },
 }
 
 function renderBuilder(
@@ -101,7 +102,7 @@ function renderBuilder(
   selection: Partial<CheckoutSelection> = {}
 ) {
   const onChange = vi.fn()
-  render(
+  renderInEnglish(
     <CheckoutBuilder
       overview={overview}
       catalogue={catalogue}
@@ -137,7 +138,7 @@ describe('CheckoutBuilder', () => {
     const form = checkoutForm()
     expect(form?.querySelector('input[name="planId"]')).toHaveValue('business')
     expect(form?.querySelector('input[name="billingPeriod"]')).toHaveValue('annual')
-    expect(form?.querySelector('input[name="quantity"]')).toHaveValue('1')
+    expect(form?.querySelector('input[name="quantity"]')).toBeNull()
     expect(within(summary).getByRole('button', { name: 'Continue to payment' })).toBeEnabled()
   })
 
@@ -205,7 +206,7 @@ describe('CheckoutBuilder', () => {
   it('prices the bundled add-on into the total and posts it with the plan', () => {
     renderBuilder(freeOverview, { branding: true })
     const summary = screen.getByRole('complementary')
-    expect(within(summary).getByText('Remove branding')).toBeInTheDocument()
+    expect(within(summary).getByText('Remove Quackback branding')).toBeInTheDocument()
     expect(within(summary).getByText('$590/year')).toBeInTheDocument()
     expect(within(summary).getByText('$1,298/year')).toBeInTheDocument()
     expect(within(summary).getByText('$108/mo')).toBeInTheDocument()
@@ -231,7 +232,7 @@ describe('CheckoutBuilder', () => {
     renderBuilder({ ...freeOverview, hideBranding: true }, { branding: true })
     expect(screen.getByText('Included')).toBeInTheDocument()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
-    expect(screen.getByRole('complementary')).not.toHaveTextContent('Remove branding')
+    expect(screen.getByRole('complementary')).not.toHaveTextContent('Remove Quackback branding')
     expect(checkoutForm()?.querySelector('input[name="brandingRemoval"]')).toBeNull()
   })
 

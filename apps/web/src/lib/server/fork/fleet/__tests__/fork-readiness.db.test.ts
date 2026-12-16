@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import postgres from 'postgres'
 // oxlint-disable-next-line no-restricted-imports -- integration test exercises the real migration executor
-import { runMigrations } from '@quackback/db/migrate'
+import { upgradeDatabase } from '@quackback/db/migrate'
 import { missingForkRequirements, forkCatalogueReceipt } from '@quackback/db/fork/readiness'
 // oxlint-disable-next-line no-restricted-imports -- compare the real upstream ledger before and after
 import { readAppliedLedger } from '@quackback/db/schema-version'
@@ -20,7 +20,7 @@ const sql = dsn ? postgres(dsn, { max: 1, onnotice: () => {} }) : null
 
 describe.skipIf(!dsn)('fork release readiness on a real database', () => {
   beforeAll(async () => {
-    await runMigrations(dsn)
+    await upgradeDatabase(dsn)
   }, 180_000)
   afterAll(async () => {
     await sql?.end()
