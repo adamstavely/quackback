@@ -649,6 +649,15 @@ export const JOB_DEFINITIONS: readonly JobDefinition[] = [
       ),
   },
   {
+    name: 'customer-field-sync',
+    cron: '* * * * *',
+    maxAttempts: 3,
+    handler: () =>
+      import('@/lib/server/integrations/customer-field-queue').then((m) => m.queueDueCustomers),
+    cronEnabled: () =>
+      import('@/lib/server/integrations/customer-field-queue').then((m) => m.isCustomerSyncDue()),
+  },
+  {
     // Jira expires a status-sync webhook 30 days after it was last extended.
     // A per-minute cron gated on a refresh being due, the same shape as
     // snooze-sweep: the gate is shut for every workspace whose webhook is not
@@ -891,6 +900,32 @@ export const JOB_DEFINITIONS: readonly JobDefinition[] = [
     handler: () =>
       import('@/lib/server/domains/assistant/document-upload-sweep').then(
         (m) => m.runDocumentUploadSweep
+      ),
+  },
+  {
+    name: 'assistant-native-split',
+    cron: '* * * * *',
+    concurrency: 1,
+    maxAttempts: 3,
+    retentionMs: DAY_MS,
+    failedRetentionMs: 7 * DAY_MS,
+    cronEnabled: () =>
+      import('@/lib/server/domains/assistant/native-passages').then((m) => m.hasPendingPassages()),
+    handler: () =>
+      import('@/lib/server/domains/assistant/native-passages').then((m) => m.splitPendingPassages),
+  },
+  {
+    name: 'assistant-native-embed',
+    concurrency: 1,
+    fleetConcurrency: 2,
+    maxAttempts: 3,
+    retryBackoffMs: 30_000,
+    leaseMs: 120_000,
+    retentionMs: DAY_MS,
+    failedRetentionMs: 7 * DAY_MS,
+    handler: () =>
+      import('@/lib/server/domains/assistant/native-passage-embed').then(
+        (m) => m.embedNativePassages
       ),
   },
   {
