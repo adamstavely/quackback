@@ -65,6 +65,8 @@ describe('watchConfigFile', () => {
     expect(events.length).toBe(1)
   })
 
+  // FORK-SEAM(F-19): atomic replacement keeps this test deterministic (an in-place
+  // write can be read half-done); the next case covers recovery from an invalid file.
   it('fires again when an atomic replacement changes the content', async () => {
     writeFileSync(path, validYaml)
     const events: LoadResult[] = []
