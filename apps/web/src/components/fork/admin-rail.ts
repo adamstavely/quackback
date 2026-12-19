@@ -1,4 +1,4 @@
-import { FlagIcon, ShieldCheckIcon } from '@heroicons/react/24/solid'
+import { FlagIcon, InformationCircleIcon, ShieldCheckIcon } from '@heroicons/react/24/solid'
 import { PERMISSIONS } from '@/lib/shared/permissions'
 import { forkDescriptor } from '@/lib/shared/fork/copy'
 
@@ -23,6 +23,13 @@ export const FORK_RAIL_ITEMS = [
     icon: ShieldCheckIcon,
     permission: PERMISSIONS.TRUST_VIEW,
     after: '/admin/announcements',
+  },
+  {
+    label: forkDescriptor('fork.admin.nav.about', 'About page'),
+    href: '/admin/about',
+    icon: InformationCircleIcon,
+    permission: PERMISSIONS.SETTINGS_BRANDING,
+    after: '/admin/trust',
   },
 ]
 

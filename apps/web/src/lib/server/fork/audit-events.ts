@@ -23,3 +23,4 @@ export type ForkAuditEventType =
   | 'fork_trust.access_revoked'
   | 'fork_trust.update_published'
   | 'fork_trust.update_unpublished'
+  | 'fork_about.config_updated'

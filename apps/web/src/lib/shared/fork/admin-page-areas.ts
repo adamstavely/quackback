@@ -6,4 +6,5 @@
 export const FORK_ADMIN_PAGE_AREAS = {
   'announcements.tsx': 'shell',
   'trust.tsx': 'shell',
+  'about.tsx': 'shell',
 } as const
