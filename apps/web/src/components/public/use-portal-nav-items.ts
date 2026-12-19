@@ -4,6 +4,8 @@ import { isProductEnabled } from '@/lib/shared/types/settings'
 import { isStatusPagePublished } from '@/lib/shared/status-settings'
 import { isPortalSupportSurfaceEnabled } from '@/lib/shared/support-surfaces'
 import { useSessionContext, useWorkspaceSettings } from '@/lib/client/hooks/use-root-context'
+// FORK-SEAM(T-25): the fork's tabs (About) come first while they are on.
+import { useForkNavItems } from '@/components/fork/portal/fork-nav-items'
 
 /**
  * The portal's top-level pages this viewer can open, in nav order: the
@@ -28,7 +30,7 @@ export function usePortalNavItems(): PortalNavItem[] {
   const statusEnabled =
     isStatusPagePublished(flags, settings?.statusConfig) &&
     (statusAudience === 'public' || statusLoggedIn)
-  return resolvePortalNavItems(
+  const items = resolvePortalNavItems(
     {
       feedback: feedbackEnabled,
       roadmap: feedbackEnabled,
@@ -39,4 +41,6 @@ export function usePortalNavItems(): PortalNavItem[] {
     },
     previewNav ?? settings?.portalConfig?.nav
   )
+  // FORK-SEAM(T-25)
+  return useForkNavItems(items)
 }

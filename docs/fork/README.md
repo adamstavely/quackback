@@ -10,7 +10,7 @@ build, release and upgrade it. Start here, then follow the links.
 
 ## The fork at a glance
 
-- About **240 files** differ from upstream. About 190 are new files the fork
+- About **265 files** differ from upstream. About 215 are new files the fork
   owns; about 50 are upstream files the fork edits in a few lines each.
 - Fork code lives in `fork/` folders, with a `fork_` or `fork-` prefix, so an
   upstream merge rarely touches it. The exceptions are routes, because the
@@ -110,7 +110,43 @@ Code: `lib/server/fork/trust/`, `lib/shared/fork/trust/`,
 `routes/admin/trust.tsx`, `routes/api/fork-trust/`.
 Seams: T-19..T-23 and the MCP seams in T-21.
 
-### 4. Custom roles on MCP resources
+### 4. About page
+
+A marketing-style page about the product the portal supports, at `/about`,
+edited in admin. Design B of three mockups: split hero (logo, headline,
+summary, two buttons, proof points, screenshot), customer logos, bento
+features with one flagship, numbered steps, links to the portal's own
+sections, and a closing band. Built from platform components and tokens only,
+so each workspace's branding carries through. English only.
+
+- **Portal page:** `routes/_portal/about.tsx`. Shown to whoever the portal
+  admits (anyone on a public portal, signed-in viewers on a private one).
+  Sections with nothing filled in are hidden; an empty headline or logo falls
+  back to the workspace's name and logo.
+- **Header tab:** while the page is on, its tab is the **first** tab in the
+  portal header, with a label the admin sets (default "About"). A header link
+  an admin added to `/about` by hand is dropped so the tab shows once (seam
+  T-25).
+- **Custom domain:** About can be served on its own domain (for example
+  `about.acme.com`) from Settings › Portal › Custom domains, as a fork portal
+  section (seam T-22), the same way as Trust.
+- **Admin:** **About page** in the admin rail (`/admin/about`). One form with
+  a section list beside it, image uploads to the public `portal-images/`
+  prefix, and a Save bar. Each save is audited (`fork_about.config_updated`).
+- **Flag:** `about`. When it is off, `/about` returns 404 and there is no tab.
+- **Permissions:** upstream's `settings.branding` to edit, `settings.manage`
+  to turn the page on or off. No new permissions.
+- **Storage:** one `fork_settings` row (key `about`); no table or migration.
+- Plan: [`plans/v2/80-about-page.md`](../../plans/v2/80-about-page.md);
+  decisions D-AB1..D-AB5.
+
+Code: `lib/server/fork/about/`, `lib/shared/fork/about/`,
+`components/fork/about/`, `components/fork/portal/fork-nav-items.ts`,
+`lib/server/functions/fork/about*.ts`, `lib/client/fork/about.ts`,
+`routes/_portal/about.tsx`, `routes/admin/about.tsx`.
+Seams: T-22, T-24 and T-25.
+
+### 5. Custom roles on MCP resources
 
 A teammate's custom role decides which MCP resources they can read
 (`lib/server/fork/rbac/mcp-resource-gate.ts`, seam R-11). The fork originally
@@ -119,7 +155,7 @@ v0.15.0 and v0.16 shipped the same behaviour, so those seams (R-1..R-10, R-12,
 R-16) were retired. See `plans/v2/10-rbac-persona-extensions.md` for the
 original design; most of that plan (personas, team-scoped roles) is not built.
 
-### 5. Shared groundwork
+### 6. Shared groundwork
 
 These pieces support every feature:
 
@@ -135,22 +171,22 @@ These pieces support every feature:
 
 ## Code map
 
-| What                              | Where                                                        |
-| --------------------------------- | ------------------------------------------------------------ |
-| Server logic                      | `apps/web/src/lib/server/fork/`                              |
-| Server functions (called from UI) | `apps/web/src/lib/server/functions/fork/`                    |
-| Shared types, schemas, helpers    | `apps/web/src/lib/shared/fork/`                              |
-| Client helpers                    | `apps/web/src/lib/client/fork/`                              |
-| UI components                     | `apps/web/src/components/fork/`                              |
-| Portal pages                      | `apps/web/src/routes/_portal/hub.tsx`, `trust*.tsx`          |
-| Admin pages                       | `apps/web/src/routes/admin/announcements.tsx`, `trust.tsx`   |
-| HTTP API                          | `apps/web/src/routes/api/fork-announcements/`, `fork-trust/` |
-| DB schema and migration runner    | `packages/db/src/fork/` (import as `@quackback/db/fork`)     |
-| SQL migrations                    | `packages/db/drizzle-fork/`                                  |
-| Banner web component              | `packages/widget/src/fork/banner/`                           |
-| Docker image layer                | `apps/web/Dockerfile.fork`                                   |
-| Fork docs                         | `docs/fork/`                                                 |
-| Plans, decisions, seam registry   | `plans/v2/`                                                  |
+| What                              | Where                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| Server logic                      | `apps/web/src/lib/server/fork/`                                         |
+| Server functions (called from UI) | `apps/web/src/lib/server/functions/fork/`                               |
+| Shared types, schemas, helpers    | `apps/web/src/lib/shared/fork/`                                         |
+| Client helpers                    | `apps/web/src/lib/client/fork/`                                         |
+| UI components                     | `apps/web/src/components/fork/`                                         |
+| Portal pages                      | `apps/web/src/routes/_portal/hub.tsx`, `trust*.tsx`, `about.tsx`        |
+| Admin pages                       | `apps/web/src/routes/admin/announcements.tsx`, `trust.tsx`, `about.tsx` |
+| HTTP API                          | `apps/web/src/routes/api/fork-announcements/`, `fork-trust/`            |
+| DB schema and migration runner    | `packages/db/src/fork/` (import as `@quackback/db/fork`)                |
+| SQL migrations                    | `packages/db/drizzle-fork/`                                             |
+| Banner web component              | `packages/widget/src/fork/banner/`                                      |
+| Docker image layer                | `apps/web/Dockerfile.fork`                                              |
+| Fork docs                         | `docs/fork/`                                                            |
+| Plans, decisions, seam registry   | `plans/v2/`                                                             |
 
 Tests sit next to the code in `__tests__/` folders and run with the normal
 `bun run test`.
@@ -160,7 +196,8 @@ Tests sit next to the code in `__tests__/` folders and run with the normal
 Fork tables are all named `fork_*` and are defined in
 `packages/db/src/fork/schema/`:
 
-- `fork_settings`: key/value settings, including the feature flags.
+- `fork_settings`: key/value settings, including the feature flags and the
+  About page's content (key `about`).
 - `fork_announcements`, `fork_announcement_revision`: banners and the revision
   counter that drives live updates.
 - `fork_trust_*`: document groups, documents, compliance items, control groups,
@@ -210,6 +247,9 @@ What the recent merges taught:
   the message-area table into a new file; the seams moved with it.
 - **Upstream adds new registries the fork must join.** v0.16 per-section custom
   domains (T-22), v0.17 request body limits (T-23) and admin page areas (T-24).
+- **Fork features may add seams of their own.** The About page added T-25 (its
+  tab goes first in upstream's header nav hook) and a second fork section to
+  T-22; both are one-line spreads or wraps.
 - v0.18.0 needed no fork changes.
 
 ## Planned, not built

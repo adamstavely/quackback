@@ -32,6 +32,7 @@ const ALL_ON: Record<PortalSection, boolean> = {
   status: true,
   // FORK-SEAM(T-22): the fork's Trust section.
   trust: true,
+  about: true,
 }
 
 function renderCard({
@@ -96,8 +97,8 @@ describe('listedSections', () => {
         sectionEnabled: { ...ALL_ON, roadmap: false, support: false },
         map: { support: { hostname: 'support.acme.com', verifiedAt: null } },
       })
-      // FORK-SEAM(T-22): Trust is always on, so it is listed too.
-    ).toEqual(['status', 'feedback', 'changelog', 'help', 'support', 'trust'])
+      // FORK-SEAM(T-22): Trust and About are always on, so they are listed too.
+    ).toEqual(['status', 'feedback', 'changelog', 'help', 'support', 'trust', 'about'])
   })
 })
 

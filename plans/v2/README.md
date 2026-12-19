@@ -25,6 +25,7 @@ releases keep merging cleanly.
 | 50  | [`50-prioritization-scoring.md`](50-prioritization-scoring.md)                | RICE (BRICE pending) scoring on posts, with Reach derived from votes.                                            |
 | 60  | [`60-announcements-banner.md`](60-announcements-banner.md)                    | Announcements banner (portal + embed), folding in live status incidents.                                         |
 | 70  | [`70-trust-security.md`](70-trust-security.md)                                | Trust & Security portal page: compliance, documents with access requests, controls, subprocessors, updates, FAQ. |
+| 80  | [`80-about-page.md`](80-about-page.md)                                        | About page: a marketing page about the product, edited in admin, first header tab, optional custom domain.       |
 
 ## Implementation roadmap
 

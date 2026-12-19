@@ -99,6 +99,7 @@ describe('widgetChangelogUrl', () => {
     status: 'https://acme.com',
     // FORK-SEAM(T-22): the fork's Trust section.
     trust: 'https://acme.com',
+    about: 'https://acme.com',
   }
 
   it("links an anonymous visitor straight to the changelog's own host", () => {
